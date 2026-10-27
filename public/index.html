@@ -239,6 +239,19 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .mi{display:flex;align-items:center;gap:12px;width:100%;height:52px;border:0;border-top:1px solid var(--line);background:transparent;font-weight:600;font-size:16px;text-align:left}
 .mi svg{color:var(--muted)}
 .mi .bd{margin-left:auto;min-width:24px;height:24px;border-radius:12px;background:var(--danger);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+/* compartir la guía (V 1.18) */
+.mi.sh{color:var(--accent)}.mi.sh svg{color:var(--accent)}
+.shbox{display:flex;gap:14px;align-items:center;padding:4px 0 14px}
+.shqr{flex:none;width:132px;height:132px;border-radius:16px;background:#fff;border:1px solid var(--line2);padding:6px;display:flex;align-items:center;justify-content:center}
+.shqr svg{display:block;width:100%;height:100%}
+.shtx{min-width:0;font-size:14px;color:var(--muted)}
+.shtx b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.shurl{display:flex;align-items:center;gap:8px;height:50px;padding:0 6px 0 14px;border-radius:14px;background:var(--surface2);margin-bottom:10px}
+.shurl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px}
+.shurl button{flex:none;height:38px;padding:0 14px;border-radius:10px;border:0;background:var(--surface);box-shadow:var(--shadow-s);font-weight:700;font-size:14px;color:var(--accent)}
+.shacts{display:flex;gap:10px}.shacts .btn{flex:1 1 0;padding:0 10px}
+.btn.wa{background:#1A7F4B;color:#fff;border-color:transparent}
+.xbtn{border:0;background:transparent;font-weight:600;font-size:14px;color:var(--muted);padding:6px 0 6px 10px}
 .skinrow{padding:12px 0;border-top:1px solid var(--line)}
 .skinrow>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -443,8 +456,9 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
     </form>
     <button type="button" class="btn soft" id="guest" style="margin-top:10px">Solo mirar, sin cuenta</button>
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
+    <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.17</div>
+    <div class="ver">V 1.18</div>
   </div>
 </section>
 
@@ -452,7 +466,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
   <div id="map" role="application" aria-label="Mapa de Chiloé"></div>
   <div class="ftop gut" id="ftop">
     <div class="bar" id="bar">
-      <span class="logov" aria-hidden="true"><span class="logo"><svg viewBox="4 6 92 92"><path d="M50 88C34 72 22 58 22 42A28 28 0 0 1 78 42C78 58 66 72 50 88Z" fill="#0E5A6B"/><circle cx="50" cy="42" r="16" fill="#E0A030"/><path d="M50 32L62 43H58V52H42V43H38Z" fill="#0E5A6B"/><rect x="48" y="46" width="4" height="6" fill="#E0A030"/></svg></span><span class="vtag">V 1.17</span></span>
+      <span class="logov" aria-hidden="true"><span class="logo"><svg viewBox="4 6 92 92"><path d="M50 88C34 72 22 58 22 42A28 28 0 0 1 78 42C78 58 66 72 50 88Z" fill="#0E5A6B"/><circle cx="50" cy="42" r="16" fill="#E0A030"/><path d="M50 32L62 43H58V52H42V43H38Z" fill="#0E5A6B"/><rect x="48" y="46" width="4" height="6" fill="#E0A030"/></svg></span><span class="vtag">V 1.18</span></span>
       <label for="q" style="position:absolute;left:-9999px">Buscar lugar</label>
       <input id="q" type="search" placeholder="Buscar en Chiloé" autocomplete="off">
       <button type="button" class="ib" id="menubtn" aria-label="Menú" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></svg><i class="dot" id="menudot" hidden></i></button>
@@ -469,7 +483,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
   </div>
   <div class="maptag" id="maptag">Mapa simple, sin calles</div>
   <section id="dock" class="dock" aria-label="Lugares">
-    <div class="brand gut"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0E5A6B"/><g transform="translate(0 -3)"><ellipse cx="50" cy="91" rx="28" ry="6" fill="none" stroke="#E0A030" stroke-width="1.6" opacity=".7"/><ellipse cx="50" cy="91" rx="14" ry="3" fill="none" stroke="#E0A030" stroke-width="2.2"/><path d="M50 88C34 72 22 58 22 42A28 28 0 0 1 78 42C78 58 66 72 50 88Z" fill="#EEF2F3"/><circle cx="50" cy="42" r="16" fill="#E0A030"/><path d="M50 32L62 43H58V52H42V43H38Z" fill="#0E5A6B"/><rect x="48" y="46" width="4" height="6" fill="#E0A030"/></g></svg><div><b>chiloé <em>a tu manera</em><span class="vtag">V 1.17</span></b><span>Guía de la isla grande</span></div></div>
+    <div class="brand gut"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0E5A6B"/><g transform="translate(0 -3)"><ellipse cx="50" cy="91" rx="28" ry="6" fill="none" stroke="#E0A030" stroke-width="1.6" opacity=".7"/><ellipse cx="50" cy="91" rx="14" ry="3" fill="none" stroke="#E0A030" stroke-width="2.2"/><path d="M50 88C34 72 22 58 22 42A28 28 0 0 1 78 42C78 58 66 72 50 88Z" fill="#EEF2F3"/><circle cx="50" cy="42" r="16" fill="#E0A030"/><path d="M50 32L62 43H58V52H42V43H38Z" fill="#0E5A6B"/><rect x="48" y="46" width="4" height="6" fill="#E0A030"/></g></svg><div><b>chiloé <em>a tu manera</em><span class="vtag">V 1.18</span></b><span>Guía de la isla grande</span></div></div>
     <button type="button" class="grab" id="grab" aria-label="Cambiar el tamaño de la lista"><i></i></button>
     <div class="dhead gut" id="dhead">
       <div class="tt"><h2 id="ltitle"></h2><span id="lcount"></span></div>
@@ -598,11 +612,27 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
     <div class="zgrid" id="zgrid"></div>
   </div>
 </section>
+<section id="share" class="pop" hidden aria-label="Compartir la guía">
+  <div class="scrim" data-closeshare="1"></div>
+  <div class="pcard gut" role="dialog" aria-labelledby="sh-t">
+    <div class="pwho"><b id="sh-t">Comparte la guía</b><button type="button" class="xbtn" data-closeshare="1">Cerrar</button></div>
+    <div class="shbox">
+      <div class="shqr" id="sh-qr" role="img" aria-label="Código QR con el enlace de la guía"></div>
+      <div class="shtx"><b>Muéstrale este código</b>La otra persona lo apunta con la cámara de su teléfono y se abre la guía.</div>
+    </div>
+    <div class="shurl"><span id="sh-url"></span><button type="button" id="sh-copy">Copiar</button></div>
+    <div class="shacts">
+      <a class="btn wa" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+      <button type="button" class="btn" id="sh-more" hidden>Más opciones</button>
+    </div>
+  </div>
+</section>
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
+    <button type="button" class="mi sh" id="sharebtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg>Compartir la guía</button>
     <button type="button" class="mi" id="routebtn2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5zM18 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5zM8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/></svg>Recorridos con el camino</button>
     <button type="button" class="mi" id="tidebtn2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c2.2 0 2.2-2 4.5-2S9.800 9 12 9s2.200-2 4.500-2S18.800 9 21 9M3 15c2.200 0 2.200-2 4.500-2S9.800 15 12 15s2.200-2 4.500-2S18.800 15 21 15"/></svg>Mareas de Castro</button>
     <button type="button" class="mi" id="panelbtn" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/></svg>Panel de administración<span class="bd" id="bdg" hidden>0</span></button>
@@ -611,7 +641,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
     <button type="button" class="mi" id="accbtn" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8zM4 20a8 8 0 0 1 16 0"/></svg>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M8 8l-4 4 4 4M4 12h11"/></svg>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Cerrar sesión</button>
-    <p class="credit">V 1.17 · Mapa © colaboradores de OpenStreetMap · Costa: chile-geojson · Leaflet · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.18 · Mapa © colaboradores de OpenStreetMap · Costa: chile-geojson · Leaflet · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -1351,7 +1381,7 @@ function refresh(doFit){renderChips();drawMarkers();renderList();if(doFit){$('li
 var lastFocus=null,photoCache={},curId=null;
 function openOvl(id,focusSel){lastFocus=document.activeElement;var o=$(id);o.hidden=false;var b=o.querySelector(focusSel||'.back,[data-close]');if(b)b.focus();}
 function closeOvl(id){$(id).hidden=true;if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))lastFocus.focus();}
-function closeAll(){['detail','sheet','tides','routes','panel','editor','rtedit','picker','account','menu','zpick'].forEach(function(i){$(i).hidden=true;});}
+function closeAll(){['detail','sheet','tides','routes','panel','editor','rtedit','picker','account','menu','zpick','share'].forEach(function(i){$(i).hidden=true;});}
 function photoSrc(p){return p.photo>0?'/api/foto/'+encodeURIComponent(p.id)+'?v='+p.photo:'fotos/'+encodeURIComponent(p.id)+'.jpg';}
 function photoHtml(p){
   return '<div class="dhero k-'+p.cat+'" id="ph"><img src="'+esc(photoSrc(p))+'" alt="Foto de '+esc(p.name)+'" onerror="this.remove();document.getElementById(\'ph0\').hidden=false"><span class="phold" id="ph0" hidden>'+svg(CATS[p.cat].d,'big')+'Sin foto todavía</span></div>';
@@ -1834,6 +1864,34 @@ function showApp(){
 }
 function openMenu(){lastFocus=document.activeElement;if(isAdm())loadSugs();$('menu').hidden=false;var b=[$('panelbtn'),$('sugbtn'),$('tidebtn2')].filter(function(x){return !x.hidden;})[0];if(b)b.focus();}
 function closeMenu(){$('menu').hidden=true;}
+/* ---------- compartir la guía (V 1.18) ---------- */
+var SHARE_TXT='Te comparto Chiloé a tu Manera: una guía con mapa de dónde comer, qué visitar, playas, recorridos y mareas de Castro.';
+function shareUrl(){return location.origin+'/';}
+function loadQR(){if(loadQR.p)return loadQR.p;loadQR.p=new Promise(function(ok,ko){if(window.qrcode)return ok();var sc=document.createElement('script');sc.src='vendor/qrcode.js';sc.onload=function(){ok();};sc.onerror=function(){loadQR.p=null;ko();};document.head.appendChild(sc);});return loadQR.p;}
+function drawQR(url){
+  var box=$('sh-qr');box.innerHTML='';
+  loadQR().then(function(){
+    var qr=qrcode(0,'H');qr.addData(url);qr.make();
+    var n=qr.getModuleCount(),m=2,sz=n+m*2,d='';
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+    var lw=Math.round(n*0.26),lo=(sz-lw)/2;
+    box.innerHTML='<svg viewBox="0 0 '+sz+' '+sz+'" shape-rendering="crispEdges" aria-hidden="true"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/><path d="'+d+'" fill="#12232B"/>'+
+      '<rect x="'+(lo-0.6)+'" y="'+(lo-0.6)+'" width="'+(lw+1.2)+'" height="'+(lw+1.2)+'" rx="1.6" fill="#fff"/>'+
+      '<svg x="'+lo+'" y="'+lo+'" width="'+lw+'" height="'+lw+'" viewBox="4 6 92 92" shape-rendering="geometricPrecision"><path d="M50 88C34 72 22 58 22 42A28 28 0 0 1 78 42C78 58 66 72 50 88Z" fill="#0E5A6B"/><circle cx="50" cy="42" r="16" fill="#E0A030"/></svg></svg>';
+  }).catch(function(){box.innerHTML='<span style="font-size:12px;color:var(--muted);text-align:center">No se pudo crear el código</span>';});
+}
+function openShare(){
+  var u=shareUrl();lastFocus=document.activeElement;
+  $('sh-url').textContent=u.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  $('sh-wa').href='https://wa.me/?text='+encodeURIComponent(SHARE_TXT+' '+u);
+  $('sh-more').hidden=!navigator.share;
+  drawQR(u);$('share').hidden=false;$('sh-copy').focus();
+}
+function closeShare(){$('share').hidden=true;if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))lastFocus.focus();}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+  return new Promise(function(ok,ko){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy');}catch(e){}a.remove();r?ok():ko();});
+}
 
 /* ---------- eventos ---------- */
 document.documentElement.setAttribute('data-skin','niebla');
@@ -1869,6 +1927,11 @@ $('list').addEventListener('click',function(e){
   else{rtSel=null;drawRoute();fitRoute();renderList();}
 });
 $('menu').addEventListener('click',function(e){if(e.target.closest('[data-closemenu]'))closeMenu();});
+$('sharebtn').addEventListener('click',function(){closeMenu();openShare();});
+$('sharelogin').addEventListener('click',openShare);
+$('share').addEventListener('click',function(e){if(e.target.closest('[data-closeshare]'))closeShare();});
+$('sh-copy').addEventListener('click',function(){var b=this;copyText(shareUrl()).then(function(){b.textContent='¡Copiado!';setTimeout(function(){b.textContent='Copiar';},2200);}).catch(function(){toast('No se pudo copiar. Mantén apretado el enlace para copiarlo.');});});
+$('sh-more').addEventListener('click',function(){navigator.share({title:'Chiloé a tu Manera',text:SHARE_TXT,url:shareUrl()}).catch(function(){});});
 $('sugbtn').addEventListener('click',function(){closeMenu();openSheet();});
 $('panelbtn').addEventListener('click',function(){closeMenu();openPanel();});
 $('addplacebtn').addEventListener('click',function(){closeMenu();openEditor(null);});
@@ -1882,7 +1945,7 @@ $('s-photo').addEventListener('change',function(){var f=this.files&&this.files[0
 $('q').addEventListener('input',function(){if(rt)return;q=this.value;sel=null;drawMarkers();renderList();renderSubs();});
 $('q').addEventListener('change',function(){fit();});
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){var o=['zpick','menu','picker','rtedit','editor','account','sheet','panel','tides','routes','detail'].filter(function(i){return !$(i).hidden;})[0];if(o){if(o==='menu')closeMenu();else if(o==='zpick')closeZonePick();else closeOvl(o);}}
+  if(e.key==='Escape'){var o=['share','zpick','menu','picker','rtedit','editor','account','sheet','panel','tides','routes','detail'].filter(function(i){return !$(i).hidden;})[0];if(o){if(o==='share')closeShare();else if(o==='menu')closeMenu();else if(o==='zpick')closeZonePick();else closeOvl(o);}}
   if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.tagName==='TR'&&e.target.getAttribute('data-open')){e.preventDefault();openDetail(e.target.getAttribute('data-open'));}
 });
 $('app').addEventListener('click',function(e){

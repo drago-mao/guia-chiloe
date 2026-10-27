@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.17
+# Chiloé a tu Manera – V 1.18
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,12 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Compartir la guía (V 1.18)
+- Menú ⋯ > **"Compartir la guía"** (primera opción, para todos los perfiles) y, en la pantalla de entrada, **"Compartir la guía con alguien"**.
+- Muestra un **código QR** (se escanea con la cámara del teléfono), el enlace con botón **Copiar**, un botón **WhatsApp** con un mensaje listo y, en teléfonos que lo permiten, **"Más opciones"** (Instagram, correo, mensajes…).
+- El enlace es siempre la dirección donde está publicada la guía (hoy guia-chiloe.netlify.app); si cambia el dominio, se actualiza solo.
+- El QR se genera en el teléfono con `public/vendor/qrcode.js` (qrcode-generator de Kazuhiko Arase, licencia MIT), que se carga solo al abrir esta pantalla.
 
 ## Filtros en el celular (V 1.17)
 - Debajo del título de la lista hay **una sola fila**: a la izquierda el botón del pueblo (ej. "Castro ▾") y a su lado los tipos (Restaurante, Bar, Café…).
