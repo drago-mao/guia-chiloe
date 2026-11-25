@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.18
+# Chiloé a tu Manera – V 1.19
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,15 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Eventos y actividades (V 1.19)
+- Botón **"Eventos"** (morado, el primero sobre el mapa; el número dice cuántos vienen) y menú ⋯ > **"Eventos y actividades"**.
+- Tres vistas: **Próximos** (agrupados por mes), **Calendario** (mes con puntos en los días con eventos; se toca un día para ver solo ese) e **Histórico** (los que ya pasaron). El pueblo se elige igual que en los lugares.
+- Cada evento sale **en el mapa** como un calendario chico con la fecha (gris si ya pasó, amarillo si está por revisar).
+- Ficha: fecha (uno o varios días), hora, lugar, entrada o precio, detalles, enlace, teléfono y foto o afiche. Botones **Cómo llegar**, **Ver en el mapa**, **Compartir por WhatsApp** y **Agregar a mi calendario** (Google o archivo .ics para iPhone y otros; horas de Chile).
+- **Administrador:** "Agregar un evento" (también con el botón + del mapa estando en Eventos), editar, borrar. Al pasar la fecha el evento **no se borra**: queda en el Histórico. Desde ahí, **"Publicar de nuevo"** copia todo (con la foto) y corre las fechas al próximo año; las fechas quedan marcadas en amarillo para revisarlas. La casilla "Se repite todos los años" sirve para reconocer los anuales.
+- **Usuario registrado:** "Sugerir un evento". Queda por revisar: el administrador lo ve en Panel > Sugerencias ("Eventos por revisar") y lo aprueba o rechaza.
+- Servidor: `GET /api/eventos`, `POST /api/eventos` (administrador; el mismo envío repetido no crea dos), `POST /api/eventos/sugerir`, `DELETE /api/eventos/:id`, `GET /api/eventos/:id/foto`. Se guardan en Netlify Blobs (`guia-datos/eventos`, fotos en `guia-fotos/e/…`).
 
 ## Compartir la guía (V 1.18)
 - Menú ⋯ > **"Compartir la guía"** (primera opción, para todos los perfiles) y, en la pantalla de entrada, **"Compartir la guía con alguien"**.

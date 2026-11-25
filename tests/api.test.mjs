@@ -489,3 +489,99 @@ test('recorridos: se rechazan datos mal formados', async () => {
   const lancha = mut((b) => { b.tramos.t1 = { t: 'b', a: [-42.3317, -73.3751], b: [-42.3028, -73.2719] }; b.rutas[0].cruce = 'lancha'; });
   assert.equal((await admin.call('PUT', '/rutas', lancha)).status, 200);
 });
+
+/* ---------- eventos (V 1.19) ---------- */
+const evento = (o) => Object.assign({ titulo: 'Festival costumbrista', desde: '2027-02-12', hasta: '2027-02-14', hora: '11:00', horaFin: '20:00', anual: true, town: 'Castro', lugar: 'Parque Municipal', lat: -42.47, lng: -73.77, precio: 'Gratis', desc: 'Comida típica.', web: 'castro.cl', tel: '+56912345678' }, o || {});
+
+test('eventos: el visualizador mira; solo el administrador publica, edita y borra', async () => {
+  const { api, admin } = await withAdmin();
+  const v = browser(api);
+  assert.deepEqual((await v.call('GET', '/eventos')).body, { events: [] });
+  assert.equal((await v.call('POST', '/eventos', { nuevo: true, evento: evento() })).status, 401);
+  assert.equal((await v.call('POST', '/eventos/sugerir', { evento: evento() })).status, 401);
+  const c = await admin.call('POST', '/eventos', { nuevo: true, evento: evento(), foto: jpeg() });
+  assert.equal(c.status, 200);
+  const ev = c.body.event;
+  assert.match(ev.id, /^e[a-z0-9]{6,24}$/); assert.equal(ev.ok, true); assert.equal(ev.web, 'https://castro.cl'); assert.equal(ev.anual, true); assert.ok(ev.photo > 0);
+  const pub = (await v.call('GET', '/eventos')).body.events;
+  assert.equal(pub.length, 1); assert.equal(pub[0].byEmail, undefined); assert.equal(pub[0].by, undefined);
+  const f = await v.call('GET', '/eventos/' + ev.id + '/foto');
+  assert.equal(f.status, 200); assert.equal(f.res.headers.get('content-type'), 'image/jpeg');
+  // editar: cambia fechas, conserva la foto
+  const e2 = await admin.call('POST', '/eventos', { evento: evento({ id: ev.id, titulo: 'Festival Costumbrista Chilote', hasta: '' }) });
+  assert.equal(e2.status, 200); assert.equal(e2.body.event.titulo, 'Festival Costumbrista Chilote'); assert.equal(e2.body.event.hasta, ''); assert.equal(e2.body.event.photo, ev.photo);
+  // quitar la foto
+  assert.equal((await admin.call('POST', '/eventos', { evento: evento({ id: ev.id }), foto: '' })).body.event.photo, 0);
+  assert.equal((await v.call('GET', '/eventos/' + ev.id + '/foto')).status, 404);
+  // editar uno que no existe
+  assert.equal((await admin.call('POST', '/eventos', { evento: evento({ id: 'enoexiste1' }) })).status, 404);
+  // borrar
+  assert.equal((await admin.call('DELETE', '/eventos/' + ev.id)).status, 200);
+  assert.equal((await v.call('GET', '/eventos')).body.events.length, 0);
+  assert.equal((await admin.call('DELETE', '/eventos/' + ev.id)).status, 404);
+});
+
+test('eventos: el mismo envío repetido (doble toque o reintento) no crea dos eventos', async () => {
+  const { admin } = await withAdmin();
+  const body = { nuevo: true, evento: evento({ id: 'eprueba123' }) };
+  assert.equal((await admin.call('POST', '/eventos', body)).status, 200);
+  assert.equal((await admin.call('POST', '/eventos', body)).status, 200);
+  assert.equal((await admin.call('GET', '/eventos')).body.events.length, 1);
+});
+
+test('eventos: se validan fechas, horas y ubicación', async () => {
+  const { admin } = await withAdmin();
+  const bad = [
+    evento({ titulo: ' ' }),
+    evento({ desde: '' }),
+    evento({ desde: '2027-02-30' }),
+    evento({ desde: '12-02-2027' }),
+    evento({ hasta: '2027-02-01' }),                     // termina antes de empezar
+    evento({ hasta: '2027-08-01' }),                     // más de 3 meses
+    evento({ hora: '25:00' }),
+    evento({ hora: '', horaFin: '20:00' }),
+    evento({ lat: -10, lng: -73.7 }),                    // fuera de Chiloé
+    evento({ lat: -42.4, lng: null }),
+  ];
+  for (const e of bad) assert.equal((await admin.call('POST', '/eventos', { nuevo: true, evento: e })).status, 400, JSON.stringify(e).slice(0, 100));
+  const sinMapa = await admin.call('POST', '/eventos', { nuevo: true, evento: evento({ lat: null, lng: null, hora: '', horaFin: '', hasta: '2027-02-12', web: 'javascript:alert(1)' }) });
+  assert.equal(sinMapa.status, 200); assert.equal(sinMapa.body.event.lat, null); assert.equal(sinMapa.body.event.hasta, ''); assert.equal(sinMapa.body.event.web, '');
+});
+
+test('eventos: los que ya pasaron se guardan (histórico) y se pueden volver a publicar copiando la foto', async () => {
+  const { admin } = await withAdmin();
+  const viejo = (await admin.call('POST', '/eventos', { nuevo: true, evento: evento({ desde: '2025-02-13', hasta: '2025-02-15' }), foto: jpeg() })).body.event;
+  const nuevo = await admin.call('POST', '/eventos', { nuevo: true, evento: evento({ desde: '2027-02-12', hasta: '2027-02-14' }), copiarFoto: viejo.id });
+  assert.equal(nuevo.status, 200); assert.ok(nuevo.body.event.photo > 0); assert.notEqual(nuevo.body.event.id, viejo.id);
+  const all = (await admin.call('GET', '/eventos')).body.events;
+  assert.deepEqual(all.map((e) => e.desde).sort(), ['2025-02-13', '2027-02-12']);
+  assert.equal((await admin.call('GET', '/eventos/' + nuevo.body.event.id + '/foto')).status, 200);
+});
+
+test('eventos: el usuario sugiere, queda por revisar y el administrador aprueba o rechaza', async () => {
+  const { api, admin } = await withAdmin();
+  const u = browser(api), v = browser(api);
+  await u.call('POST', '/registro', { name: 'Ana', email: 'ana@correo.cl', password: 'secreta-123' });
+  assert.equal((await u.call('POST', '/eventos', { nuevo: true, evento: evento() })).status, 403);
+  const s = await u.call('POST', '/eventos/sugerir', { evento: evento({ id: 'esugerido01' }), foto: jpeg() });
+  assert.equal(s.status, 200); assert.equal(s.body.id, 'esugerido01');
+  assert.equal((await u.call('POST', '/eventos/sugerir', { evento: evento({ id: 'esugerido01' }) })).status, 200); // repetido: no duplica
+  assert.equal((await v.call('GET', '/eventos')).body.events.length, 0);          // nadie lo ve todavía
+  assert.equal((await v.call('GET', '/eventos/esugerido01/foto')).status, 404);
+  const pend = (await admin.call('GET', '/eventos')).body.events;
+  assert.equal(pend.length, 1); assert.equal(pend[0].ok, false); assert.equal(pend[0].by, 'Ana'); assert.equal(pend[0].byEmail, 'ana@correo.cl');
+  assert.equal((await admin.call('GET', '/eventos/esugerido01/foto')).status, 200);
+  const ap = await admin.call('POST', '/eventos', { evento: Object.assign({}, pend[0], { titulo: 'Festival (revisado)' }) });
+  assert.equal(ap.status, 200); assert.equal(ap.body.event.ok, true); assert.equal(ap.body.event.by, 'Ana'); assert.ok(ap.body.event.photo > 0);
+  assert.equal((await v.call('GET', '/eventos')).body.events[0].titulo, 'Festival (revisado)');
+  // otro usuario no puede pisar ese identificador
+  const o = browser(api); await o.call('POST', '/registro', { name: 'Otro', email: 'otro@correo.cl', password: 'secreta-123' });
+  assert.equal((await o.call('POST', '/eventos/sugerir', { evento: evento({ id: 'esugerido01' }) })).status, 409);
+  // rechazar = borrar
+  await u.call('POST', '/eventos/sugerir', { evento: evento({ id: 'esugerido02', titulo: 'Otro' }) });
+  assert.equal((await admin.call('DELETE', '/eventos/esugerido02')).status, 200);
+  assert.equal((await admin.call('GET', '/eventos')).body.events.length, 1);
+  // límite de envíos por día
+  for (let i = 3; i <= 6; i++) assert.equal((await u.call('POST', '/eventos/sugerir', { evento: evento({ titulo: 'Ev ' + i }) })).status, 200);
+  assert.equal((await u.call('POST', '/eventos/sugerir', { evento: evento({ titulo: 'Ev 7' }) })).status, 429);
+});

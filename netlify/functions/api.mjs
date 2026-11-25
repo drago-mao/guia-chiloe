@@ -1,5 +1,5 @@
-// Servidor de "Chiloé a tu Manera" (V 1.16).
-// Maneja cuentas, perfiles (administrador / usuario registrado), secciones, lugares, fotos, sugerencias, favoritos, mareas y recorridos.
+// Servidor de "Chiloé a tu Manera" (V 1.19).
+// Maneja cuentas, perfiles (administrador / usuario registrado), secciones, lugares, fotos, sugerencias, favoritos, mareas, recorridos y eventos.
 // Los datos se guardan en Netlify Blobs. Quien no inicia sesión es "visualizador": solo puede mirar.
 import { getStore } from '@netlify/blobs';
 import { scrypt as _scrypt, randomBytes, timingSafeEqual, createHmac, createHash } from 'node:crypto';
@@ -252,6 +252,52 @@ export function cleanRutas(input) {
   return { rutas, tramos };
 }
 
+/* ---------- eventos y actividades (V 1.19) ---------- */
+// Cada evento tiene fecha (o rango de fechas), hora opcional, lugar y ubicación en el mapa.
+// Los que ya pasaron NO se borran: quedan en el histórico para volver a publicarlos (hay eventos que se repiten cada año).
+// El administrador publica directo; un usuario registrado puede sugerir uno y queda "por revisar" (ok: false).
+export const EV_ID = /^e[a-z0-9]{6,24}$/;
+const MAX_EVENTS = 1500;
+function isoDate(v, label, required) {
+  const s = clean(v, 10);
+  if (!s) { if (required) throw new HttpError(400, label + ' es obligatoria.'); return ''; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new HttpError(400, label + ' no es válida.');
+  const t = new Date(s + 'T00:00:00Z');
+  if (isNaN(t) || t.toISOString().slice(0, 10) !== s) throw new HttpError(400, label + ' (' + s + ') no existe.');
+  const y = Number(s.slice(0, 4));
+  if (y < 2020 || y > 2100) throw new HttpError(400, label + ' está fuera de rango.');
+  return s;
+}
+function hhmm(v, label) {
+  const s = clean(v, 5);
+  if (!s) return '';
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(s)) throw new HttpError(400, label + ' no es válida.');
+  return s;
+}
+export function cleanEvent(input, prev) {
+  const e = input || {};
+  const titulo = clean(e.titulo, 120);
+  if (titulo.length < 2) throw new HttpError(400, 'Escribe el nombre del evento.');
+  const desde = isoDate(e.desde, 'La fecha de inicio', true);
+  let hasta = isoDate(e.hasta, 'La fecha de término', false);
+  if (hasta && hasta < desde) throw new HttpError(400, 'La fecha de término no puede ser antes de la de inicio.');
+  if (hasta === desde) hasta = '';
+  if (hasta && (Date.parse(hasta) - Date.parse(desde)) / 86400000 > 92) throw new HttpError(400, 'Un evento puede durar hasta 3 meses.');
+  const hora = hhmm(e.hora, 'La hora de inicio');
+  const horaFin = hhmm(e.horaFin, 'La hora de término');
+  if (horaFin && !hora) throw new HttpError(400, 'Si pones hora de término, pon también la hora de inicio.');
+  const lat = numOrNull(e.lat, BOUNDS.latMin, BOUNDS.latMax, 'La latitud');
+  const lng = numOrNull(e.lng, BOUNDS.lngMin, BOUNDS.lngMax, 'La longitud');
+  if ((lat === null) !== (lng === null)) throw new HttpError(400, 'Para ubicar el evento en el mapa hacen falta latitud y longitud.');
+  const p = prev || {};
+  return {
+    id: p.id || '', titulo, desde, hasta, hora, horaFin, anual: e.anual === true,
+    town: clean(e.town, 40) || 'Otro', lugar: clean(e.lugar, 120), lat, lng,
+    precio: clean(e.precio, 60), desc: cleanMultiline(e.desc, 1500), web: safeUrl(e.web), tel: clean(e.tel, 40),
+    photo: p.photo || 0, ok: !!p.ok, by: p.by || '', byEmail: p.byEmail || '', at: p.at || 0, upd: p.upd || 0
+  };
+}
+
 /* ---------- mareas siempre al día ---------- */
 // Se entregan desde AYER hasta 30 días después de hoy (hora de Chile). Los días que el administrador cargó a mano
 // (o los de la tabla inicial) se respetan; todos los demás se calculan solos (mareas-calc.mjs).
@@ -406,6 +452,23 @@ export function createApi(kv, opts) {
     });
   }
 
+  /* --- eventos --- */
+  async function readEvents() {
+    const r = await data.getJSON('eventos');
+    return r ? { list: r.data.events || [], etag: r.etag } : { list: [], etag: null };
+  }
+  async function mutateEvents(fn) {
+    for (let i = 0; i < 6; i++) {
+      const cur = await readEvents();
+      const result = fn(cur.list.map((e) => Object.assign({}, e)));
+      if (result.list.length > MAX_EVENTS) throw new HttpError(400, 'Hay demasiados eventos guardados.');
+      const w = await data.setJSON('eventos', { events: result.list, at: now() }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+      if (!w || w.modified !== false) return result.value;
+    }
+    throw new HttpError(409, 'Otra persona editó al mismo tiempo. Vuelve a intentarlo.');
+  }
+  const evOut = (e, adm) => { const o = Object.assign({}, e); if (!adm) { delete o.byEmail; delete o.by; } return o; };
+
   /* --- rutas --- */
   async function route(req, ip) {
     const url = new URL(req.url);
@@ -435,6 +498,20 @@ export function createApi(kv, opts) {
     if (method === 'GET' && path === '/mareas') {
       const r = await data.getJSON('mareas');
       return send(200, currentTides(r ? r.data : { tides: SEED_TIDES, src: SEED_TIDES_SRC }, now()));
+    }
+    if (method === 'GET' && path === '/eventos') {
+      const u = await currentUser(req);
+      const adm = !!(u && u.role === 'admin');
+      const list = (await readEvents()).list.filter((e) => adm || e.ok);
+      return send(200, { events: list.map((e) => evOut(e, adm)) });
+    }
+    if (method === 'GET' && (m = /^\/eventos\/([a-z0-9]{1,30})\/foto$/.exec(path))) {
+      const ev = (await readEvents()).list.find((e) => e.id === m[1]);
+      let ok = !!(ev && ev.ok);
+      if (ev && !ok) { const u = await currentUser(req); ok = !!(u && u.role === 'admin'); }
+      const f = ok ? await fotos.getBin('e/' + m[1]) : null;
+      if (!f) return send(404, { error: 'Sin foto.' });
+      return new Response(f.buf, { status: 200, headers: { 'content-type': 'image/jpeg', 'cache-control': ev.ok ? 'public, max-age=86400' : 'private, no-store', 'x-content-type-options': 'nosniff' } });
     }
     if (method === 'GET' && (m = /^\/foto\/([A-Za-z0-9_-]{1,30})$/.exec(path))) {
       const f = await fotos.getBin('p/' + m[1]);
@@ -532,7 +609,79 @@ export function createApi(kv, opts) {
       return send(200, { ok: true });
     }
 
+    // ----- eventos sugeridos por usuarios registrados (quedan por revisar) -----
+    if (method === 'POST' && path === '/eventos/sugerir') {
+      const u = await needUser(req);
+      const b = await readBody(req);
+      const input = b.evento || {};
+      const id = EV_ID.test(String(input.id || '')) ? String(input.id) : 'e' + newId().slice(1);
+      const before = (await readEvents()).list.find((e) => e.id === id);
+      if (before) {
+        // el mismo envío repetido (doble toque o reintento) no crea otro evento
+        if (before.byEmail === u.email) return send(200, { ok: true, id });
+        throw new HttpError(409, 'No se pudo guardar. Recarga la página e inténtalo de nuevo.');
+      }
+      cleanEvent(input, null);
+      await hit('evsug:' + u.email, 6, 24 * 3600 * 1000, 'Ya enviaste varios eventos hoy. Inténtalo mañana.');
+      let buf = null;
+      if (b.foto) buf = decodeJpeg(b.foto, 400 * 1024);
+      if (buf) await fotos.setBin('e/' + id, buf, 'image/jpeg');
+      const t = now();
+      await mutateEvents((list) => {
+        if (list.some((e) => e.id === id)) return { list, value: true };
+        const ev = cleanEvent(input, null);
+        Object.assign(ev, { id, ok: false, by: u.name, byEmail: u.email, at: t, upd: t, photo: buf ? t : 0 });
+        list.push(ev);
+        return { list, value: true };
+      });
+      return send(200, { ok: true, id });
+    }
+
     // ----- solo administrador -----
+    if (method === 'POST' && path === '/eventos') {
+      const u = await needAdmin(req);
+      const b = await readBody(req);
+      const input = b.evento || {};
+      const nuevo = b.nuevo === true;
+      let id = String(input.id || '');
+      if (!EV_ID.test(id)) { if (!nuevo) throw new HttpError(400, 'Falta el evento a editar.'); id = 'e' + newId().slice(1); }
+      cleanEvent(input, null); // se valida antes de tocar la foto
+      let buf = null, removePhoto = false;
+      if (typeof b.foto === 'string' && b.foto) buf = decodeJpeg(b.foto, 1500 * 1024);
+      else if (b.foto === '') removePhoto = true;
+      if (!buf && !removePhoto && typeof b.copiarFoto === 'string' && EV_ID.test(b.copiarFoto) && b.copiarFoto !== id) {
+        const f = await fotos.getBin('e/' + b.copiarFoto);
+        if (f) buf = f.buf;
+      }
+      if (buf) await fotos.setBin('e/' + id, buf, 'image/jpeg');
+      const t = now();
+      const ev = await mutateEvents((list) => {
+        const i = list.findIndex((e) => e.id === id);
+        if (i < 0 && !nuevo) throw new HttpError(404, 'Ese evento ya no existe.');
+        const prev = i >= 0 ? list[i] : null;
+        const e2 = cleanEvent(input, prev);
+        Object.assign(e2, {
+          id, ok: true, by: prev ? prev.by : u.name, byEmail: prev ? prev.byEmail : u.email, at: prev ? prev.at : t, upd: t,
+          photo: buf ? t : removePhoto ? 0 : (prev ? prev.photo || 0 : 0)
+        });
+        if (i >= 0) list[i] = e2; else list.push(e2);
+        return { list, value: e2 };
+      });
+      if (removePhoto) await fotos.del('e/' + id).catch(() => {});
+      return send(200, { event: ev });
+    }
+    if (method === 'DELETE' && (m = /^\/eventos\/([a-z0-9]{1,30})$/.exec(path))) {
+      await needAdmin(req);
+      const id = m[1];
+      await mutateEvents((list) => {
+        const i = list.findIndex((e) => e.id === id);
+        if (i < 0) throw new HttpError(404, 'Ese evento ya no existe.');
+        list.splice(i, 1);
+        return { list, value: true };
+      });
+      await fotos.del('e/' + id).catch(() => {});
+      return send(200, { ok: true });
+    }
     if (method === 'POST' && path === '/lugares') {
       await needAdmin(req);
       const b = await readBody(req);
