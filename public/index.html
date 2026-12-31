@@ -472,6 +472,7 @@ button,a{touch-action:manipulation}
 .par li>b{z-index:1;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;font-size:14px}
 .par button{flex:1;min-width:0;border:0;background:none;padding:3px 0 0;text-align:left;color:var(--muted);font-size:14px}.par strong{display:block;color:var(--ink);font-size:15.500px}.par li.sel>b{box-shadow:0 0 0 4px #BFE8D6}.par .rfic{height:32px;padding:0 13px;border-radius:99px;background:var(--surface2);color:var(--ink);font-weight:600;font-size:13px}th{vertical-align:middle}
 .nota{color:var(--muted);font-size:13px;margin:12px 0}
+.seg.rseg{grid-template-columns:minmax(0,2fr) minmax(0,5fr);margin:2px 0 12px}.rseg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 8px;line-height:1.2}.rseg i{width:16px;height:4px;border-radius:2px;background:#0B6B52;flex:none}.rseg .vu i{background:#B8431F}
 
 /* eventos */
 :root{--c-_ev:#8A6200;--t-_ev:#FFF0C2}
@@ -559,7 +560,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
     <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.28</div>
+    <div class="ver">V 1.29</div>
   </div>
 </section>
 
@@ -772,7 +773,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
-    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.28</small></div>
+    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.29</small></div>
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
     <button type="button" class="mi sh" id="sharebtn"><span data-ic="share-2"></span>Compartir la guía</button>
@@ -788,7 +789,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <button type="button" class="mi" id="accbtn" hidden><span data-ic="user-round"></span>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><span data-ic="log-in"></span>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><span data-ic="log-out"></span>Cerrar sesión</button>
-    <p class="credit">V 1.28 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.29 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -1353,7 +1354,7 @@ $('zpick').addEventListener('click',function(e){
   else{zone=t.getAttribute('data-zpick');if(rt)clearRt();closeHojas();if(Object.keys(subf).length&&!tipos()[Object.keys(subf)[0]])subf={};}
   sel=null;evSel=null;if(!DESK&&sheetState==='peek')setSheet('half');else setSheet(sheetState);refresh(true);
 });
-function clearRt(){rt=null;rtSel=null;if(rlayer)rlayer.clearLayers();$('app').classList.remove('rt');}
+function clearRt(){rt=null;rtv=false;rtSel=null;if(rlayer)rlayer.clearLayers();$('app').classList.remove('rt');}
 function goCat(id){
   var same=cat===id&&!rt&&!pila.length;
   if(same&&id!==HOME){if(!DESK&&sheetState==='peek'){setSheet('half');return;}goHome('peek');return;}
@@ -1439,7 +1440,7 @@ function searchRes(){
 }
 
 /* ---------- recorridos (V 1.16) ---------- */
-var rt=null,rlayer=null,RUTAS=null,rtSel=null,ROUTE_COLOR='#0B6B52';
+var rt=null,rlayer=null,RUTAS=null,rtSel=null,ROUTE_COLOR='#0B6B52',VUELTA_COLOR='#B8431F',REGRESOS=null,rtv=false;
 function decPoly(str){var i=0,la=0,lo=0,out=[];while(i<str.length){var b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);la+=(r&1)?~(r>>1):(r>>1);sh=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);lo+=(r&1)?~(r>>1):(r>>1);out.push([la/1e5,lo/1e5]);}return out;}
 function fmtKm(n){return n.toFixed(1).replace('.',',')+' km';}
 function fmtMin(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');}
@@ -1450,6 +1451,8 @@ function loadRutas(force){
   var base=RUTAS_BASE?Promise.resolve(RUTAS_BASE):fetch("rutas.json?v=1.16").then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){RUTAS_BASE=j;return j;});
   return base.then(function(b){
     return api('GET','/rutas').then(function(g){return g&&g.custom&&g.rutas?{custom:true,rutas:g.rutas,tramos:g.tramos}:null;},function(){return null;}).then(function(c){
+      return REGRESOS?c:fetch('regresos.json?v=1.29').then(function(r){return r.ok?r.json():{};}).then(function(j){REGRESOS=j;return c;},function(){return c;});
+    }).then(function(c){
       RUTAS=c||{custom:false,rutas:b.rutas.map(function(r){return JSON.parse(JSON.stringify(r));}),tramos:b.tramos};
       return RUTAS;
     });
@@ -1482,14 +1485,14 @@ function segDist(a,b,c){
   t=Math.max(0,Math.min(1,t));return Math.hypot(ax+t*dx-cx,ay+t*dy-cy);
 }
 function findByName(n){for(var i=0;i<ALL.length;i++)if(ALL[i].name===n)return ALL[i];return null;}
-function nearPlaces(r){
+function nearPlaces(r,ya){
   var pts=[];
   r.segs.forEach(function(sg){if(sg.t!=='b')sg.pts.forEach(function(q){pts.push(q);});});
   var start=[r.paradas[0].lat,r.paradas[0].lng],names={};
   r.paradas.forEach(function(s){if(s.lugar)names[s.lugar]=1;});
   var out=[];
   ALL.forEach(function(p){
-    if(p.lat==null||p.cat==='servicios'||p.sub==='Recorrido'||names[p.name])return;
+    if(p.lat==null||p.cat==='servicios'||p.sub==='Recorrido'||names[p.name]||(ya&&ya[p.id]))return;
     var c=[p.lat,p.lng];
     if(segDist(start,start,c)<2500)return;
     var best=1e9,at=0;
@@ -1498,6 +1501,27 @@ function nearPlaces(r){
   });
   out.sort(function(a,b){return a.d-b.d;});
   return out.slice(0,8).sort(function(a,b){return a.at-b.at;}).map(function(o){return o.p;});
+}
+// V 1.29: regreso a Castro por otro camino (regresos.json). Solo se ofrece si el recorrido sigue terminando en el mismo lugar.
+function regresoDe(r){
+  var v=REGRESOS&&REGRESOS[r.id];if(!v)return null;
+  var ps=r.paradas,u=ps[r.cruce==='lancha'?ps.length-2:ps.length-1],a=[u.lat,u.lng];
+  if(segDist(a,a,v.hasta)>400)return null;
+  var segs=v.segs.map(function(g){return {t:g.t,pts:decPoly(g.e)};}),all=[];
+  segs.forEach(function(g){g.pts.forEach(function(q){all.push(q);});});
+  var o={km:v.km,min:v.min,ripio:v.ripio,por:v.por,via:v.via,desde:u,segs:segs,paradas:ps,barco:segs.some(function(g){return g.t==='f';})},ya={};
+  (r.near||[]).forEach(function(p){ya[p.id]=1;});
+  o.near=nearPlaces(o,ya);o.bounds=L.latLngBounds(all);
+  return o;
+}
+function rtNear(){return rtv?rt.vuelta.near:rt.near;}
+function setVuelta(on){
+  on=!!(on&&rt&&rt.vuelta);if(!rt||on===rtv)return;
+  rtv=on;rtSel=null;drawRoute();fitRoute();renderList();$('list').scrollTop=0;
+}
+function gmapsVuelta(v){
+  var c=v.paradas[0];
+  return 'https://www.google.com/maps/dir/?api=1&origin='+v.desde.lat+','+v.desde.lng+'&destination='+c.lat+','+c.lng+'&waypoints='+v.via.map(function(q){return q.join(',');}).join('%7C')+'&travelmode=driving';
 }
 function gmapsUrl(r){
   var st=r.paradas.slice();if(r.cruce==='lancha')st.pop();
@@ -1510,7 +1534,7 @@ function startRoute(id){
   var all=[];r.segs.forEach(function(sg){sg.pts.forEach(function(q){all.push(q);});});
   r.bounds=L.latLngBounds(all);
   rt=r;rtSel=null;sel=null;view='mapa';
-  r.near=nearPlaces(r);
+  r.near=nearPlaces(r);r.vuelta=regresoDe(r);rtv=false;
   closeAll();$('app').classList.add('rt');
   renderChips();drawMarkers();renderList();$('list').scrollTop=0;
   setSheet('half');
@@ -1520,27 +1544,31 @@ function endRoute(){clearRt();sel=null;setSheet('half');refresh(true);}
 function fitRoute(){
   if(!map||!rt)return;
   map.stop();map.invalidateSize();
-  map.fitBounds(rt.bounds,{paddingTopLeft:[34,DESK?40:90],paddingBottomRight:[62,visPad()+22],maxZoom:13,animate:false});
+  map.fitBounds(rtv?rt.vuelta.bounds:rt.bounds,{paddingTopLeft:[34,DESK?40:90],paddingBottomRight:[62,visPad()+22],maxZoom:13,animate:false});
 }
 function drawRoute(){
   if(!rlayer||!rt)return;
   rlayer.clearLayers();
-  rt.segs.forEach(function(sg){
-    var dash=sg.t==='c'?null:(sg.t==='f'?'2 10':'9 11');
-    L.polyline(sg.pts,{color:'#fff',weight:sg.t==='c'?9:7,opacity:.92,lineCap:'round',lineJoin:'round',interactive:false}).addTo(rlayer);
-    L.polyline(sg.pts,{color:ROUTE_COLOR,weight:sg.t==='c'?5:4,opacity:1,lineCap:'round',lineJoin:'round',dashArray:dash,interactive:false}).addTo(rlayer);
-    if(sg.t!=='c'){
-      var a=sg.pts[0],b=sg.pts[sg.pts.length-1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      L.marker(mid,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<span class="rlbl">'+(sg.t==='f'?'Barco':'Lancha')+'</span>',iconSize:[0,0]})}).addTo(rlayer);
-    }
-  });
+  function trazo(segs,color,suave){
+    segs.forEach(function(sg){
+      var dash=sg.t==='c'?null:(sg.t==='f'?'2 10':'9 11');
+      if(!suave)L.polyline(sg.pts,{color:'#fff',weight:sg.t==='c'?9:7,opacity:.92,lineCap:'round',lineJoin:'round',interactive:false}).addTo(rlayer);
+      L.polyline(sg.pts,{color:color,weight:suave?4:sg.t==='c'?5:4,opacity:suave?.38:1,lineCap:'round',lineJoin:'round',dashArray:dash,interactive:false}).addTo(rlayer);
+      if(sg.t!=='c'&&!suave){
+        var a=sg.pts[0],b=sg.pts[sg.pts.length-1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+        L.marker(mid,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<span class="rlbl">'+(sg.t==='f'?'Barco':'Lancha')+'</span>',iconSize:[0,0]})}).addTo(rlayer);
+      }
+    });
+  }
+  if(rtv){trazo(rt.segs,ROUTE_COLOR,true);trazo(rt.vuelta.segs,VUELTA_COLOR);}
+  else trazo(rt.segs,ROUTE_COLOR);
   var rpts=[];rt.segs.forEach(function(sg){if(sg.t!=='b')sg.pts.forEach(function(q){rpts.push(q);});});
   rt.paradas.forEach(function(s,i){
     if(i===0||!rpts.length)return;
     var bq=null,bd=1e9;rpts.forEach(function(q){var d=segDist(q,q,[s.lat,s.lng]);if(d<bd){bd=d;bq=q;}});
     if(bd>300&&rt.segs[rt.segs.length-1].t!=='b')L.polyline([bq,[s.lat,s.lng]],{color:ROUTE_COLOR,weight:3,opacity:.9,dashArray:'1 8',lineCap:'round',interactive:false}).addTo(rlayer);
   });
-  rt.near.forEach(function(p){
+  rtNear().forEach(function(p){
     var m=L.marker([p.lat,p.lng],{title:p.name,alt:p.name,icon:L.divIcon({className:'',html:'<span class="mk"><span class="pn k-'+p.cat+'">'+GOTA+placeIcon(p)+'</span></span>',iconSize:[0,0]})});
     m.on('click',function(){openDetail(p.id);});
     rlayer.addLayer(m);
@@ -1561,15 +1589,24 @@ function pickStop(i){
 }
 function renderRoute(){
   var r=rt;
-  $('ltitle').textContent=r.nombre;$('lcount').textContent=rtTxt(r);
-  var h='<div class="acs"><a class="ac pr" target="_blank" rel="noopener" href="'+esc(gmapsUrl(r))+'">'+I('navigation')+'Abrir en Google Maps</a><button type="button" class="ac so" data-rshare="1" aria-label="Compartir este recorrido">'+I('share-2')+'</button><button type="button" class="ac" data-rfit="1">'+I('map')+'Ver todo</button>'+(isAdm()?'<button type="button" class="ac" data-redit="'+esc(r.id)+'">'+I('pencil')+'Editar</button>':'')+'</div>';
+  var v=r.vuelta,go=rtv?v:null;
+  $('ltitle').textContent=r.nombre;$('lcount').textContent=go?Math.round(v.km)+' km, '+fmtMin(v.min)+' de regreso'+(v.barco?', con barco':''):rtTxt(r);
+  var h=v?'<div class="seg rseg" role="group" aria-label="Sentido del recorrido"><button type="button" data-rdir="ida" aria-pressed="'+!rtv+'"><i></i>Ida</button><button type="button" class="vu" data-rdir="vuelta" aria-pressed="'+rtv+'"><i></i>Regreso por otro camino</button></div>':'';
+  h+='<div class="acs"><a class="ac pr" target="_blank" rel="noopener" href="'+esc(go?gmapsVuelta(v):gmapsUrl(r))+'">'+I('navigation')+'Abrir en Google Maps</a><button type="button" class="ac so" data-rshare="1" aria-label="Compartir este recorrido">'+I('share-2')+'</button><button type="button" class="ac" data-rfit="1">'+I('map')+'Ver todo</button>'+(isAdm()?'<button type="button" class="ac" data-redit="'+esc(r.id)+'">'+I('pencil')+'Editar</button>':'')+'</div>';
+  if(go){
+    h+='<p class="de">De '+esc(v.desde.n)+' a Castro por '+esc(v.por)+'. Es la línea roja del mapa; la verde suave es la ida.</p>'+
+      '<div class="rchips"><span class="rchip'+(v.ripio>=4?' warn':'')+'">≈ '+v.ripio+' km de ripio</span></div>';
+    if(v.near.length)h+='<div class="st"><h3>Lugares cerca de este camino</h3></div>'+v.near.map(card).join('');
+    h+='<p class="nota">Distancia, tiempo y ripio aproximados, según mapas abiertos'+(v.barco?'; el cruce depende de los horarios del barco':'')+'.'+(v.ripio>=4?' Con lluvia fuerte, pregunta antes por el estado del camino.':'')+' Ida y regreso suman unos '+Math.round(r.km+v.km)+' km.</p><button type="button" class="sug" data-rexit="1">Salir del recorrido</button>';
+    pon(h);return;
+  }
   if(r.resumen)h+='<p class="de">'+esc(r.resumen)+'</p>';
   h+='<ol class="par">'+r.paradas.map(function(s,i){
     var pl=s.lugar?findByName(s.lugar):null;
     return '<li data-rs="'+i+'"'+(rtSel===i?' class="sel"':'')+'><b>'+(i+1)+'</b><button type="button" data-rstop="'+i+'"><strong>'+esc(s.n)+'</strong>'+esc(s.nota||'')+'</button>'+(pl?'<button type="button" class="rfic" data-open="'+esc(pl.id)+'" style="flex:none">Ficha</button>':'')+'</li>';
   }).join('')+'</ol>';
   if(r.near.length)h+='<div class="st"><h3>Lugares cerca del camino</h3></div>'+r.near.map(card).join('');
-  h+='<p class="nota">Distancia y tiempo aproximados en auto, sin paradas ni esperas'+(r.cruce?'; el cruce depende de los horarios'+(r.cruce==='lancha'?' de las lanchas':' del barco'):'')+'. La vuelta es por el mismo camino.</p><button type="button" class="sug" data-rexit="1">Salir del recorrido</button>';
+  h+='<p class="nota">Distancia y tiempo aproximados en auto, sin paradas ni esperas'+(r.cruce?'; el cruce depende de los horarios'+(r.cruce==='lancha'?' de las lanchas':' del barco'):'')+'. '+(v?'Para volver hay otro camino: tócalo arriba, en “Regreso por otro camino”.':'La vuelta es por el mismo camino.')+'</p><button type="button" class="sug" data-rexit="1">Salir del recorrido</button>';
   pon(h);
 }
 
@@ -2674,7 +2711,8 @@ $('routes').addEventListener('click',function(e){
   else startRoute(t.getAttribute('data-route'));
 });
 $('list').addEventListener('click',function(e){
-  var t=e.target.closest('[data-rstop],[data-rexit],[data-rfit],[data-redit],[data-rshare]');if(!t||!rt)return;
+  var t=e.target.closest('[data-rstop],[data-rexit],[data-rfit],[data-redit],[data-rshare],[data-rdir]');if(!t||!rt)return;
+  if(t.hasAttribute('data-rdir')){setVuelta(t.getAttribute('data-rdir')==='vuelta');return;}
   if(t.hasAttribute('data-rshare'))shareItem('ruta',rt.id,rt.nombre);
   else if(t.hasAttribute('data-rstop'))pickStop(+t.getAttribute('data-rstop'));
   else if(t.hasAttribute('data-redit'))openRouteEditor(t.getAttribute('data-redit'));

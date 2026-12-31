@@ -60,3 +60,22 @@ test('los recorridos con cruce tienen un tramo de barco o lancha', () => {
     if (!r.cruce) assert.ok(!tipos.includes('f') && !tipos.includes('b'), r.id + ': tiene cruce pero no lo declara');
   }
 });
+
+test('los regresos por otro camino parten en la última parada y llegan a Castro (V 1.29)', () => {
+  const reg = JSON.parse(readFileSync(new URL('../public/regresos.json', import.meta.url), 'utf8'));
+  const castro = [-42.4802, -73.7634];
+  assert.equal(Object.keys(reg).length, 14);
+  for (const [id, v] of Object.entries(reg)) {
+    const segs = v.segs.map((g) => decode(g.e));
+    segs.forEach((g) => g.forEach((p) => assert.ok(inIsla(p), `${id}: punto fuera de Chiloé`)));
+    assert.ok(dist(segs[0][0], v.hasta) < 2000, `${id}: no parte en la última parada`);
+    assert.ok(dist(segs.at(-1).at(-1), castro) < 100, `${id}: no llega a Castro`);
+    for (let i = 1; i < segs.length; i++) assert.ok(dist(segs[i - 1].at(-1), segs[i][0]) < 30, `${id}: tramo cortado`);
+    const largo = segs.flat().reduce((s, p, i, a) => s + (i ? dist(a[i - 1], p) : 0), 0) / 1000;
+    assert.ok(Math.abs(largo - v.km) / v.km < 0.04, `${id}: ${largo} km dibujados y ${v.km} informados`);
+    assert.ok(v.min > 0 && v.ripio >= 0 && v.ripio < v.km && v.por);
+    assert.ok(v.via.length >= 1 && v.via.length <= 3, `${id}: Google Maps en el celular acepta hasta 3 puntos`);
+    const orig = data.rutas.find((r) => r.id === id);
+    if (orig) { const u = orig.paradas.at(orig.cruce === 'lancha' ? -2 : -1); assert.ok(dist([u.lat, u.lng], v.hasta) < 400, `${id}: termina en otro lugar`); }
+  }
+});

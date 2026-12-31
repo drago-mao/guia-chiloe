@@ -1,4 +1,4 @@
-// Servidor de "Chiloé a tu Manera" (V 1.28).
+// Servidor de "Chiloé a tu Manera" (V 1.29).
 // Maneja cuentas, perfiles (administrador / usuario registrado), secciones, lugares, fotos, sugerencias, favoritos, mareas, recorridos y eventos.
 // Los datos se guardan en Netlify Blobs. Quien no inicia sesión es "visualizador": solo puede mirar.
 import { getStore } from '@netlify/blobs';
