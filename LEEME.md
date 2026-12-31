@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.19
+# Chiloé a tu Manera – V 1.20
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,11 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Ruta de las Iglesias (V 1.20)
+- En **Recorridos**, los que se llaman "Iglesias…" (ej. "Iglesias de Quinchao") salen juntos y primero, bajo el título **Ruta de las Iglesias**. Para sumar otro circuito basta con crear un recorrido cuyo nombre empiece con "Iglesias".
+- Las 16 iglesias Patrimonio de la Humanidad son lugares de la sección **Visitar**, tipo **Iglesia**. Datos: rutaiglesiaschiloe.cl. Chelín y Caguach no están en un circuito porque se llega en lancha.
+- Pueblos nuevos: **Curaco de Vélez** y **Puqueldón** (se agrupan en "Islas").
 
 ## Eventos y actividades (V 1.19)
 - Botón **"Eventos"** (morado, el primero sobre el mapa; el número dice cuántos vienen) y menú ⋯ > **"Eventos y actividades"**.
