@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.24
+# Chiloé a tu Manera – V 1.25
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,11 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Feriados (V 1.25)
+- `public/feriados.js` calcula solo los feriados nacionales de cualquier año (incluye los que se mueven al lunes, Semana Santa y Fiestas Patrias). Si una ley agrega un feriado nuevo, se suma ahí. No incluye elecciones ni feriados regionales.
+- En un feriado, los lugares que abrirían ese día dicen **"Feriado: confirma si abre"** en vez de "Abierto". Hay un aviso en la portada (desde el día antes), en las listas y en la ficha, y el horario semanal marca el día.
+- No cambia en los lugares de 24 horas ni en urgencias y policía.
 
 ## Google Maps (V 1.24)
 - Al pegar un enlace de Google Maps se completan la ubicación, el nombre, el **pueblo** (según límites de comuna) y la **sección y el tipo** (según el nombre: "Museo…" → Visitar). Nunca cambia lo que se eligió a mano. Reglas en `public/pueblos.js`.

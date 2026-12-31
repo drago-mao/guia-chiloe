@@ -439,7 +439,9 @@ button,a{touch-action:manipulation}
 .ft{display:grid;gap:2px;min-width:0}.ft>b{font-size:16px;line-height:1.2;font-weight:700}.ft>span{color:var(--muted);font-size:13.500px}
 .f2{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:13px!important}
 .nt{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--ink)}.nt svg.u{width:13px;height:13px;fill:#E8A200;stroke:#E8A200}.nt small{font-weight:400;color:var(--muted);font-size:.9em}
-.est{font-size:13px;color:var(--muted)}.est b{font-weight:700}.est.a b{color:#0B7A4B}.est.c b{color:#B5402B}
+.est{font-size:13px;color:var(--muted)}.est b{font-weight:700}.est.a b{color:#0B7A4B}.est.c b{color:#B5402B}.est.f b{color:#8A5A00}
+.fera{display:flex;gap:10px;align-items:flex-start;margin:2px 0 14px;padding:11px 13px;border-radius:16px;background:#FFF1C9;color:#4A3300;font-size:13.5px;line-height:1.4}.fera svg{width:20px;height:20px;flex:none;margin-top:1px}.foto+.fera{margin-top:12px}.fera b{display:block;font-weight:700}
+.ferd{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:99px;background:#FFF1C9;color:#6B4700;font-size:11px;font-weight:700;text-decoration:none;vertical-align:1px}
 .gu{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;color:var(--muted);padding:0}.gu.on{color:var(--accent)}.gu.on svg,.ac.on[data-save] svg{fill:currentColor}
 .st{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 0 8px}.st h3{font-size:18px;font-weight:750}
 .lk{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
@@ -530,6 +532,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <script src="arte.js?v=1.24"></script>
 <script src="mapa.js?v=1.22"></script>
 <script src="pueblos.js?v=1.24"></script>
+<script src="feriados.js?v=1.25"></script>
 
 
 </head>
@@ -556,7 +559,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
     <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.24</div>
+    <div class="ver">V 1.25</div>
   </div>
 </section>
 
@@ -769,7 +772,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
-    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.24</small></div>
+    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.25</small></div>
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
     <button type="button" class="mi sh" id="sharebtn"><span data-ic="share-2"></span>Compartir la guía</button>
@@ -785,7 +788,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <button type="button" class="mi" id="accbtn" hidden><span data-ic="user-round"></span>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><span data-ic="log-in"></span>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><span data-ic="log-out"></span>Cerrar sesión</button>
-    <p class="credit">V 1.24 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.25 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -1054,18 +1057,25 @@ function semana(h){
 }
 function semDe(p){if(p._h!==p.hours){p._h=p.hours;p._w=semana(p.hours);}return p._w;}
 function hoyDia(){return (dowOf(santiagoNow().date)+6)%7;}
+/* feriados: ese día no se promete "Abierto", se pide confirmar */
+function ferDe(n){return FERIADOS.feriado(addDays(santiagoNow().date,n||0));}
 function urgente(p){return p.sub==='Seguridad'||(p.sub==='Salud'&&/hospital|cesfam|posta|cl[ií]nica|urgencia|sapu|sar\b/i.test(p.name));}
 function estado(p){
   if(urgente(p))return null; // salud y seguridad: nunca decir "Cerrado" por el horario de oficina
   var w=semDe(p);if(!w)return null;
-  var m=santiagoNow().min,d=hoyDia(),i,j,r;
+  var m=santiagoNow().min,d=hoyDia(),i,j,r,fh=ferDe(0);
   if(/24 horas/i.test(p.hours))return {a:true,t:'las 24 horas'};
-  r=w[(d+6)%7];for(i=0;i<r.length;i++)if(r[i][1]>1440&&m<r[i][1]-1440)return {a:true,t:'hasta '+hhmm(r[i][1])};
-  r=w[d];for(i=0;i<r.length;i++){if(m>=r[i][0]&&m<r[i][1])return {a:true,t:'hasta '+hhmm(r[i][1])};if(m<r[i][0])return {a:false,t:'abre '+hhmm(r[i][0])};}
-  for(j=1;j<8;j++){r=w[(d+j)%7];if(r.length)return {a:false,t:'abre '+(j===1?'mañana':DNL[(d+j)%7])+' '+hhmm(r[0][0])};}
+  r=w[(d+6)%7];for(i=0;i<r.length;i++)if(r[i][1]>1440&&m<r[i][1]-1440)return {a:true,f:!!ferDe(-1),t:'hasta '+hhmm(r[i][1])};
+  r=w[d];for(i=0;i<r.length;i++){if(m>=r[i][0]&&m<r[i][1])return {a:true,f:!!fh,t:'hasta '+hhmm(r[i][1])};if(m<r[i][0])return {a:false,f:!!fh,t:'abre '+hhmm(r[i][0])};}
+  for(j=1;j<8;j++){r=w[(d+j)%7];if(r.length)return {a:false,t:j===1&&ferDe(1)?'mañana es feriado':'abre '+(j===1?'mañana':DNL[(d+j)%7])+' '+hhmm(r[0][0])+(ferDe(j)?' (feriado)':'')};}
   return {a:false,t:''};
 }
-function estHtml(p){var e=estado(p);return e?'<span class="est '+(e.a?'a':'c')+'"><b>'+(e.a?'Abierto':'Cerrado')+'</b> '+e.t+'</span>':'';}
+function estHtml(p){var e=estado(p);if(!e)return '';if(e.f)return '<span class="est f"><b>Feriado</b> confirma si abre</span>';return '<span class="est '+(e.a?'a':'c')+'"><b>'+(e.a?'Abierto':'Cerrado')+'</b> '+e.t+'</span>';}
+// Aviso para la portada y las listas: hoy, y en la portada también el día antes.
+function ferAviso(antes){
+  var f=ferDe(0),q='Hoy';if(!f&&antes){f=ferDe(1);q='Mañana';}if(!f)return '';
+  return '<div class="fera">'+I('calendar-days')+'<span><b>'+q+' es feriado: '+esc(f.n)+'</b>'+(f.irr?'Supermercados y la mayoría de las tiendas cierran. ':'')+'Confirma el horario antes de ir.</span></div>';
+}
 function notaHtml(p){return p.rating!=null?'<span class="nt">'+I('star')+p.rating.toFixed(1).replace('.',',')+(p.count?'<small>('+p.count+')</small>':'')+'</span>':'';}
 function imHtml(p){return '<span class="im">'+ARTE.lugar(p)+(p.photo>0?'<img loading="lazy" alt="" src="'+esc(photoSrc(p))+'" onerror="this.remove()">':'')+'</span>';}
 function guHtml(p){var on=!!saved[p.id];return '<button type="button" class="gu'+(on?' on':'')+'" data-save="'+esc(p.id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Quitar de guardados: ':'Guardar ')+esc(p.name)+'">'+I('bookmark')+'</button>';}
@@ -1371,8 +1381,8 @@ function renderHome(){
   function rk(p){return (p.rating||0)*Math.log(3+(p.count||0));}
   var ab=ALL.filter(function(p){if(p.cat==='servicios'||(zone!=='Todo'&&p.zone!==zone))return false;var e=estado(p);return e&&e.a;}).sort(function(a,b){return rk(b)-rk(a);});
   var ev=EVENTS.filter(function(e){return e.ok&&!evPast(e,t)&&(zone==='Todo'||e.zone===zone);}).sort(evAsc);
-  $('ltitle').textContent=zone==='Todo'?'Explora Chiloé':zone;$('lcount').textContent=ab.length?(ab.length===1?'1 lugar abierto ahora':ab.length+' lugares abiertos ahora'):'Nada abierto a esta hora, según los horarios anotados';
-  var h=ab.length?'<div class="hz tj">'+ab.slice(0,10).map(tarj).join('')+'</div>':'';
+  $('ltitle').textContent=zone==='Todo'?'Explora Chiloé':zone;$('lcount').textContent=ferDe(0)?'Hoy es feriado: confirma los horarios':ab.length?(ab.length===1?'1 lugar abierto ahora':ab.length+' lugares abiertos ahora'):'Nada abierto a esta hora, según los horarios anotados';
+  var h=ferAviso(true);h+=ab.length?'<div class="hz tj">'+ab.slice(0,10).map(tarj).join('')+'</div>':'';
   if(ev.length)h+='<div class="st"><h3>Próximos eventos</h3><button type="button" class="lk" data-cat="_ev">Ver todos</button></div>'+ev.slice(0,3).map(evCard).join('');
   h+=mareaCard()+'<button type="button" class="ban" data-rutas="1">'+ARTE.art('iglesia')+'<span><b>Rutas y las 16 iglesias</b>Recorridos de un día por la isla</span></button>';
   if(isAdm())h+='<button type="button" class="sug" data-addpl="1">'+I('plus')+'Agregar un lugar</button>';
@@ -1388,7 +1398,7 @@ function renderList(){
   var v=visible();
   $('ltitle').textContent=cat==='guardados'?'Guardados':CATS[cat].n;
   $('lcount').textContent=nLug(v.length)+(zone==='Todo'?' en toda la isla':' en '+zone);
-  var h='';
+  var h=ferAviso(false);
   if(cat==='servicios'&&!soloAb&&!Object.keys(subf).length)h+='<div class="emerg"><h3>Emergencias en Chile</h3><div>'+EM.map(function(e){return '<a href="tel:'+e[1]+'"><span>'+esc(e[0])+'</span><b>'+e[1]+'</b></a>';}).join('')+'</div></div>';
   if(v.length)h+=view==='tabla'?table(v):v.map(card).join('');
   else h+='<p class="va">'+(soloAb?'Ninguno de estos lugares figura abierto ahora. Los que no tienen horario anotado, como las playas, no aparecen aquí. <button type="button" class="lk" data-solo="1">Ver todos igual</button>':cat==='guardados'&&zone==='Todo'?'Toca el marcador de cualquier lugar para guardarlo aquí.':'No hay lugares aquí en '+esc(zoneName(zone))+'. <button type="button" class="lk" data-zp="1">Cambia de pueblo</button>')+'</p>';
@@ -1746,12 +1756,13 @@ function openDetail(id){
   if(web)h+='<a class="ac so" target="_blank" rel="noopener" href="'+esc(web)+'" aria-label="'+esc(webLabel(web))+'" title="'+esc(webLabel(web))+'">'+I('globe')+'</a>';
   h+=so('share-2','data-share="'+esc(id)+'"','Compartir')+'</div>';
   h+='<div class="foto" id="phbox">'+ARTE.lugar(p)+'<em>Ilustración</em><img src="'+esc(photoSrc(p))+'" alt="Foto de '+esc(p.name)+'" onload="var e=this.previousElementSibling;if(e)e.remove()" onerror="this.remove()"></div>';
+  if(p.cat!=='visitar'&&!urgente(p))h+=ferAviso(false);
   if(p.desc)h+='<p class="de">'+esc(p.desc)+'</p>';
   h+='<dl class="inf">';
   if(p.tel)h+='<div>'+I('phone')+'<dt>Teléfono</dt><dd><a href="'+esc(telHref(p.tel))+'">'+esc(fmtTel(p.tel))+'</a></dd></div>';
   if(web)h+='<div>'+I('globe')+'<dt>Web</dt><dd><a target="_blank" rel="noopener" href="'+esc(web)+'">'+esc(webLabel(web))+'</a></dd></div>';
   h+='<div>'+I('map-pin')+'<dt>Dónde</dt><dd>'+esc(p.town)+(p.lat==null?'<small>Ubicación por confirmar</small>':'')+'</dd></div>';
-  h+='<div>'+I('clock')+'<dt>Horario</dt><dd'+(w?' class="hs xn"':'')+'>'+(w?DNL.map(function(d,i){return '<span'+(i===hd?' class="hy"':'')+'><i>'+d+'</i>'+(/24 horas/i.test(p.hours)?'24 horas':w[i].length?w[i].map(function(q){return hhmm(q[0])+' a '+hhmm(q[1]);}).join('<br>'):'Cerrado')+'</span>';}).join('')+'<small>'+(p.hs==='g'?'Según Google Maps':'Según la guía')+'. Confirma antes de ir.</small>':esc(p.hours||'No informado')+(p.hours?'':'<small>Conviene llamar antes</small>'))+(urgente(p)?'<span class="urg" style="display:block">En una emergencia llama al '+(p.sub==='Salud'?'<a href="tel:131">131</a> (ambulancia)':'<a href="tel:133">133</a> (Carabineros)')+'.</span>':'')+'</dd></div></dl>';
+  h+='<div>'+I('clock')+'<dt>Horario</dt><dd'+(w?' class="hs xn"':'')+'>'+(w?DNL.map(function(d,i){return '<span'+(i===hd?' class="hy"':'')+'><i>'+d+'</i>'+(/24 horas/i.test(p.hours)?'24 horas':w[i].length?w[i].map(function(q){return hhmm(q[0])+' a '+hhmm(q[1]);}).join('<br>'):'Cerrado')+(ferDe((i-hd+7)%7)?'<u class="ferd">Feriado</u>':'')+'</span>';}).join('')+'<small>'+(p.hs==='g'?'Según Google Maps':'Según la guía')+'. Confirma antes de ir.</small>':esc(p.hours||'No informado')+(p.hours?'':'<small>Conviene llamar antes</small>'))+(urgente(p)?'<span class="urg" style="display:block">En una emergencia llama al '+(p.sub==='Salud'?'<a href="tel:131">131</a> (ambulancia)':'<a href="tel:133">133</a> (Carabineros)')+'.</span>':'')+'</dd></div></dl>';
   h+='<a class="sug gmb" target="_blank" rel="noopener" href="'+esc(gmapUrl(p))+'">'+I('map-pin')+'Ver en Google Maps</a><p class="gmn">Horario, fotos y opiniones al día</p>';
   if(isAdm())h+='<div class="adm"><button type="button" data-edit="'+esc(id)+'">Editar lugar</button><button type="button" data-delplace="'+esc(id)+'">Quitar de la guía</button></div>';
   else if(isReg())h+='<button type="button" class="sug" data-aviso="1">'+I('message-circle')+'Sugerir otro lugar</button>';

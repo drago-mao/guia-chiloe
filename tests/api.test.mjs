@@ -693,3 +693,17 @@ test('lugares nuevos: se cargan una sola vez, no se repiten y se pueden borrar',
   assert.equal((await admin.call('DELETE', '/lugares/' + c.id)).status, 200);
   assert.equal((await browser(createApi(kv, op)).call('GET', '/lugares')).body.places.length, 65);
 });
+
+/* ---------- feriados de Chile (V 1.25) ---------- */
+test('feriados: calza con los calendarios publicados', async () => {
+  const fs = await import('node:fs');
+  const m = { exports: {} };
+  new Function('module', fs.readFileSync(new URL('../public/feriados.js', import.meta.url), 'utf8'))(m);
+  const d = (y) => Object.keys(m.exports.delAno(y)).sort().map((x) => x.slice(5)).join(' ');
+  assert.equal(d(2026), '01-01 04-03 04-04 05-01 05-21 06-21 06-29 07-16 08-15 09-18 09-19 10-12 10-31 11-01 12-08 12-25');
+  assert.equal(d(2027), '01-01 03-26 03-27 05-01 05-21 06-21 06-28 07-16 08-15 09-17 09-18 09-19 10-11 10-31 11-01 12-08 12-25');
+  assert.equal(d(2024), '01-01 03-29 03-30 05-01 05-21 06-20 06-29 07-16 08-15 09-18 09-19 09-20 10-12 10-31 11-01 12-08 12-25');
+  assert.equal(d(2023), '01-01 01-02 04-07 04-08 05-01 05-21 06-21 06-26 07-16 08-15 09-18 09-19 10-09 10-27 11-01 12-08 12-25');
+  assert.deepEqual(m.exports.feriado('2027-01-01'), { n: 'Año Nuevo', irr: true });
+  assert.equal(m.exports.feriado('2027-01-02'), null);
+});
