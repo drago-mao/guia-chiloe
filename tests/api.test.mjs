@@ -585,3 +585,37 @@ test('eventos: el usuario sugiere, queda por revisar y el administrador aprueba 
   for (let i = 3; i <= 6; i++) assert.equal((await u.call('POST', '/eventos/sugerir', { evento: evento({ titulo: 'Ev ' + i }) })).status, 200);
   assert.equal((await u.call('POST', '/eventos/sugerir', { evento: evento({ titulo: 'Ev 7' }) })).status, 429);
 });
+
+/* ---------- enlaces de Google Maps (V 1.21) ---------- */
+test('lee la ubicación de enlaces cortos de Google Maps', async () => {
+  const { leerEnlace, coordenadas } = await import('../netlify/functions/enlace-mapa.mjs');
+  const redir = (to) => new Response(null, { status: 302, headers: { location: to } });
+  const red = {
+    'https://maps.app.goo.gl/abc': () => redir('https://www.google.com/maps/place/Playa+Mar+Brava/@-41.90,-73.99,14z/data=!4m6!3m5!1s0x1:0x2!8m2!3d-41.8951!4d-74.0072'),
+    'https://maps.app.goo.gl/sin': () => redir('https://www.google.com/maps/place/Caf%C3%A9+X,+Castro/data=!4m2!3m1!1s0x1:0x2'),
+    'https://www.google.com/maps/place/Caf%C3%A9+X,+Castro/data=!4m2!3m1!1s0x1:0x2': () => new Response('<script>window.APP_INITIALIZATION_STATE=[[[2500.1,-73.7652,-42.4811],[0,0,0]]'),
+    'https://maps.app.goo.gl/malo': () => redir('https://169.254.169.254/latest'),
+    'https://maps.app.goo.gl/lejos': () => redir('https://www.google.com/maps/@40.4,-3.7,12z')
+  };
+  let pedidos = [];
+  const f = async (u) => { pedidos.push(u); return red[u] ? red[u]() : new Response('nada', { status: 200 }); };
+  assert.deepEqual(await leerEnlace('Playa Mar Brava https://maps.app.goo.gl/abc', f), { lat: -41.8951, lng: -74.0072, name: 'Playa Mar Brava' });
+  assert.deepEqual(await leerEnlace('https://maps.app.goo.gl/sin', f), { lat: -42.4811, lng: -73.7652, name: 'Café X' });
+  pedidos = [];
+  assert.equal(await leerEnlace('https://maps.app.goo.gl/malo', f), null);
+  assert.equal(pedidos.length, 1, 'no sale de las direcciones de Google');
+  assert.equal(await leerEnlace('https://maps.app.goo.gl/lejos', f), null);
+  for (const x of ['http://localhost/x', 'https://google.com.malo.cl/maps', 'https://malo.cl/?https://maps.app.goo.gl', 'hola', 'https://user@maps.app.goo.gl/abc']) { pedidos = []; assert.equal(await leerEnlace(x, f), null); assert.equal(pedidos.length, 0, x); }
+  assert.deepEqual(coordenadas('https://www.google.com/maps/place/Museo+Prehist%C3%B3rico+de+Quilo/@-41.8622984,-73.9853854,308m/data=!3m1!1e3!4m6!3m5!1s0x9622efb2f1a44cc9:0xa5d02c193965cb50!8m2!3d-41.8621784!4d-73.9848094!16s%2Fg%2F11c2q359fn'), { lat: -41.8621784, lng: -73.9848094 });
+  assert.deepEqual(coordenadas('https://www.google.com/maps?q=-42.48,-73.76'), { lat: -42.48, lng: -73.76 });
+  assert.deepEqual(coordenadas('https://www.google.com/maps/@-42.4,-73.7,17z'), { lat: -42.4, lng: -73.7 });
+});
+test('el lector de enlaces pide sesión iniciada', async () => {
+  const api = createApi(memoryKV(), { setup: SETUP, fetch: async () => new Response(null, { status: 302, headers: { location: 'https://www.google.com/maps?q=-42.48,-73.76' } }) });
+  const v = browser(api);
+  assert.equal((await v.call('POST', '/enlace-mapa', { enlace: 'https://maps.app.goo.gl/abc' })).status, 401);
+  await v.call('POST', '/registro', { name: 'Ana', email: 'ana@x.cl', password: 'clave12345' });
+  const r = await v.call('POST', '/enlace-mapa', { enlace: 'https://maps.app.goo.gl/abc' });
+  assert.equal(r.status, 200); assert.equal(r.body.lat, -42.48);
+  assert.equal((await v.call('POST', '/enlace-mapa', { enlace: 'hola' })).status, 422);
+});

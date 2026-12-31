@@ -1,4 +1,4 @@
-// Servidor de "Chiloé a tu Manera" (V 1.20).
+// Servidor de "Chiloé a tu Manera" (V 1.21).
 // Maneja cuentas, perfiles (administrador / usuario registrado), secciones, lugares, fotos, sugerencias, favoritos, mareas, recorridos y eventos.
 // Los datos se guardan en Netlify Blobs. Quien no inicia sesión es "visualizador": solo puede mirar.
 import { getStore } from '@netlify/blobs';
@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { PLACES as SEED_PLACES, TIDES as SEED_TIDES, TIDES_SRC as SEED_TIDES_SRC } from './seed.mjs';
 import { SETUP } from './setup.mjs';
 import { computeTides, chileDate, CALC_SRC } from './mareas-calc.mjs';
+import { leerEnlace } from './enlace-mapa.mjs';
 
 const scrypt = promisify(_scrypt);
 
@@ -523,6 +524,14 @@ export function createApi(kv, opts) {
     if (method === 'GET' && path === '/yo') {
       const u = await currentUser(req);
       return send(200, u ? { user: userOut(u), favs: u.favs || [] } : { user: null });
+    }
+    // ubicación de un enlace de Google Maps (también de los cortos)
+    if (method === 'POST' && path === '/enlace-mapa') {
+      await needUser(req);
+      const b = await readBody(req);
+      const r = await leerEnlace(clean(b.enlace, 1500), (opts && opts.fetch) || fetch).catch(() => null);
+      if (!r) throw new HttpError(422, 'No pudimos sacar la ubicación de ese enlace. Usa "Elegir en el mapa".');
+      return send(200, r);
     }
     if (method === 'POST' && path === '/registro') {
       const b = await readBody(req);

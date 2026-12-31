@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.20
+# Chiloé a tu Manera – V 1.21
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -10,15 +10,28 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
 
+## Diseño Costa (V 1.21)
+- **Mapa grande, como Google Maps:** buscador arriba, botones redondos al costado (Mareas, Pueblos, Mi ubicación; el administrador también tiene Agregar), **menú deslizable** abajo con tres alturas y **secciones fijas** en una barra transparente: Comer, Visitar, Comprar, Servicios, Rutas y Eventos.
+- Si hay más de 4 secciones, la barra muestra las 3 primeras y el resto queda en **"Más"**.
+- **Portada:** lo que está abierto ahora, próximos eventos, la marea y las rutas. Se vuelve a ella tocando el logo.
+- **Abierto / Cerrado** se calcula con el horario escrito en la ficha (formato `L–V 10:00–18:00 · S 10:00–14:00`, hora de Chile). Si el texto no tiene ese formato, se muestra tal cual y no se calcula. En hospitales y policía nunca dice "Cerrado": muestra el número de emergencia.
+- **Filtros** sin deslizar hacia el lado: Pueblo, Tipo y Abierto. La tabla se abre con el botón junto a la X.
+- **Buscador** de toda la guía: lugares, pueblos, eventos y recorridos.
+- Las fichas de lugares, eventos, recorridos y mareas se abren en el menú, con el mapa a la vista. **Compartir** da un enlace que abre la guía justo en ese lugar, evento o recorrido.
+- **Logo:** tres palafitos. La versión está en el menú y en la entrada. "Guardados" está en el menú.
+- **Dibujos** (`public/arte.js`) mientras un lugar no tiene foto; al subir la foto, se reemplazan solos.
+- **Mapa con calles** (`public/mapa.js`): vectores de OpenFreeMap (gratis, sin clave) con los colores de la guía, dibujados con MapLibre dentro de Leaflet. Si el teléfono no puede o no carga, usa el mapa clásico de OpenStreetMap; y si tampoco, solo la costa.
+- **Enlaces de Google Maps:** al agregar un lugar o evento se puede pegar el enlace corto de "Compartir" (maps.app.goo.gl). El servidor lo abre (`POST /api/enlace-mapa`, con sesión iniciada, solo direcciones de Google) y pone la ubicación y, si falta, el nombre.
+
 ## Ruta de las Iglesias (V 1.20)
 - En **Recorridos**, los que se llaman "Iglesias…" (ej. "Iglesias de Quinchao") salen juntos y primero, bajo el título **Ruta de las Iglesias**. Para sumar otro circuito basta con crear un recorrido cuyo nombre empiece con "Iglesias".
 - Las 16 iglesias Patrimonio de la Humanidad son lugares de la sección **Visitar**, tipo **Iglesia**. Datos: rutaiglesiaschiloe.cl. Chelín y Caguach no están en un circuito porque se llega en lancha.
 - Pueblos nuevos: **Curaco de Vélez** y **Puqueldón** (se agrupan en "Islas").
 
 ## Eventos y actividades (V 1.19)
-- Botón **"Eventos"** (morado, el primero sobre el mapa; el número dice cuántos vienen) y menú ⋯ > **"Eventos y actividades"**.
+- Botón **"Eventos"** en la barra de abajo (el número dice cuántos vienen) y menú > **"Eventos y actividades"**.
 - Tres vistas: **Próximos** (agrupados por mes), **Calendario** (mes con puntos en los días con eventos; se toca un día para ver solo ese) e **Histórico** (los que ya pasaron). El pueblo se elige igual que en los lugares.
-- Cada evento sale **en el mapa** como un calendario chico con la fecha (gris si ya pasó, amarillo si está por revisar).
+- Cada evento sale **en el mapa** con el día del mes (gris si ya pasó, amarillo si está por revisar).
 - Ficha: fecha (uno o varios días), hora, lugar, entrada o precio, detalles, enlace, teléfono y foto o afiche. Botones **Cómo llegar**, **Ver en el mapa**, **Compartir por WhatsApp** y **Agregar a mi calendario** (Google o archivo .ics para iPhone y otros; horas de Chile).
 - **Administrador:** "Agregar un evento" (también con el botón + del mapa estando en Eventos), editar, borrar. Al pasar la fecha el evento **no se borra**: queda en el Histórico. Desde ahí, **"Publicar de nuevo"** copia todo (con la foto) y corre las fechas al próximo año; las fechas quedan marcadas en amarillo para revisarlas. La casilla "Se repite todos los años" sirve para reconocer los anuales.
 - **Usuario registrado:** "Sugerir un evento". Queda por revisar: el administrador lo ve en Panel > Sugerencias ("Eventos por revisar") y lo aprueba o rechaza.
@@ -30,14 +43,14 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 - El enlace es siempre la dirección donde está publicada la guía (hoy guia-chiloe.netlify.app); si cambia el dominio, se actualiza solo.
 - El QR se genera en el teléfono con `public/vendor/qrcode.js` (qrcode-generator de Kazuhiko Arase, licencia MIT), que se carga solo al abrir esta pantalla.
 
-## Filtros en el celular (V 1.17)
+## Filtros en el celular (V 1.17, reemplazado en la V 1.21)
 - Debajo del título de la lista hay **una sola fila**: a la izquierda el botón del pueblo (ej. "Castro ▾") y a su lado los tipos (Restaurante, Bar, Café…).
 - El botón del pueblo abre un selector con botones grandes que dicen cuántos lugares hay de esa sección en cada pueblo.
 - Si hay más botones de los que caben, la orilla se ve desvanecida: eso indica que se puede deslizar. Al elegir un tipo aparece "Quitar" para borrar el filtro.
-- En el celular no hay botones + y −: se acerca con dos dedos. Si los botones del mapa no caben sobre la lista, se esconden los menos usados (siguen en el menú ⋯).
+- En el celular no hay botones + y −: se acerca con dos dedos. Si los botones del mapa no caben sobre la lista, se esconden los menos usados (siguen en el menú).
 
 ## Recorridos con camino (V 1.14) y editor (V 1.16)
-Botón del mapa (o menú ⋯ > "Recorridos con el camino"). Son 12 salidas de un día desde Castro: eliges una y el mapa muestra el camino real, las paradas numeradas, los cruces en barco o lancha (línea punteada) y los lugares de la guía que quedan cerca del camino. Desde ahí se abre la ruta en Google Maps.
+Botón del mapa (o menú > "Recorridos con el camino"). Son 12 salidas de un día desde Castro: eliges una y el mapa muestra el camino real, las paradas numeradas, los cruces en barco o lancha (línea punteada) y los lugares de la guía que quedan cerca del camino. Desde ahí se abre la ruta en Google Maps.
 - Los datos están en `public/rutas.json` (caminos calculados con OSRM sobre OpenStreetMap, el 18-10-2026). Para cambiar textos o paradas se edita ese archivo y se corre `npm test`, que revisa que los tramos estén pegados y las paradas dentro de Chiloé.
 - Tiempos y distancias son aproximados en auto, sin paradas ni esperas. El tramo de lancha a Isla Mechuque es una línea recta de referencia.
 - **Editor (solo administrador):** en la pantalla de Recorridos aparece "Crear un recorrido"; dentro de cada recorrido, "Editar este recorrido". Se cambia el nombre, la descripción, las paradas (lugar de la guía o punto elegido en el mapa), su orden, y se puede borrar. Al guardar, el camino se calcula solo (OSRM, desde el navegador del administrador): si una parada queda en otra isla sin barco, ese tramo se dibuja como línea recta. Si solo se cambian textos, no se recalcula. Lo guardado vive en el servidor (`GET/PUT/DELETE /api/rutas`); "Volver a los recorridos originales" borra los cambios y vuelve a `public/rutas.json`.
