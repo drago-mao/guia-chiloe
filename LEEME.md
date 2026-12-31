@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.29
+# Chiloé a tu Manera – V 1.30
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -12,7 +12,7 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 
 ## Regreso por otro camino (V 1.29)
 - En 14 recorridos hay dos botones: **"Ida"** y **"Regreso por otro camino"**, con sus km, tiempo, ripio y lugares cercanos. "Abrir en Google Maps" sigue ese mismo camino. En Cucao y Chepu no hay otro camino que valga la pena.
-- Los caminos están en `public/regresos.json` (calculados con OpenStreetMap). Si el administrador cambia dónde termina un recorrido, su regreso deja de mostrarse hasta calcularlo de nuevo.
+- Los caminos están en `public/regresos.json` (calculados con OpenStreetMap). En la V 1.30 se comparó cada uno con Google Maps y se cambiaron Castro y Chonchi (por Rauco), Puñihuil (por Cocotué) y Lelbun (por Detico y Contuy): Google no permite girar desde la W-853 hacia la W-883 viniendo de Lelbun. Si el administrador cambia dónde termina un recorrido, su regreso deja de mostrarse hasta calcularlo de nuevo.
 
 ## Fragata portuguesa (V 1.28)
 - El servidor lee cada 2 horas la lista oficial de playas con prohibición de baño (`netlify/functions/avisos-playas.mjs`, página de Salud Responde) y las fichas de playa muestran el aviso solas: rojo si está prohibida, amarillo si no figura pero hay prohibición en otras playas de Chiloé.
