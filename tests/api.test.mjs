@@ -687,11 +687,15 @@ test('lugares nuevos: se cargan una sola vez, no se repiten y se pueden borrar',
   const admin = browser(createApi(kv, op));
   await admin.call('POST', '/instalar', { codigo: CODE, name: 'Drago', email: 'a@b.cl', password: 'clave-larga-1' });
   const l = (await admin.call('GET', '/lugares')).body.places;
-  assert.equal(l.length, 66);
+  assert.equal(l.length, 73);
   const c = l.find((p) => p.name === 'Corteza Panadería');
   assert.equal(c.town, 'Chonchi'); assert.ok(c.gmap.startsWith('https://www.google.com/maps/place/Corteza'));
   assert.equal((await admin.call('DELETE', '/lugares/' + c.id)).status, 200);
-  assert.equal((await browser(createApi(kv, op)).call('GET', '/lugares')).body.places.length, 65);
+  assert.equal((await browser(createApi(kv, op)).call('GET', '/lugares')).body.places.length, 72);
+  for (const g of LUGARES_NUEVOS) for (const x of g.lista) {
+    const p = l.find((q) => q.name === x.name);
+    for (const k of ['cat', 'sub', 'town', 'lat', 'lng', 'hours', 'tel', 'web', 'desc', 'gmap']) assert.equal(p[k], x[k], x.name + ' ' + k);
+  }
 });
 
 /* ---------- feriados de Chile (V 1.25) ---------- */

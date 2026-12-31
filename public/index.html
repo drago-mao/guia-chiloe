@@ -441,7 +441,7 @@ button,a{touch-action:manipulation}
 .nt{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--ink)}.nt svg.u{width:13px;height:13px;fill:#E8A200;stroke:#E8A200}.nt small{font-weight:400;color:var(--muted);font-size:.9em}
 .est{font-size:13px;color:var(--muted)}.est b{font-weight:700}.est.a b{color:#0B7A4B}.est.c b{color:#B5402B}.est.f b{color:#8A5A00}
 .fera{display:flex;gap:10px;align-items:flex-start;margin:2px 0 14px;padding:11px 13px;border-radius:16px;background:#FFF1C9;color:#4A3300;font-size:13.5px;line-height:1.4}.fera svg{width:20px;height:20px;flex:none;margin-top:1px}.foto+.fera{margin-top:12px}.fera b{display:block;font-weight:700}
-.ferd{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:99px;background:#FFF1C9;color:#6B4700;font-size:11px;font-weight:700;text-decoration:none;vertical-align:1px}
+.hv{font-style:normal}.ferd{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:99px;background:#FFF1C9;color:#6B4700;font-size:11px;font-weight:700;text-decoration:none;vertical-align:1px}
 .gu{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;color:var(--muted);padding:0}.gu.on{color:var(--accent)}.gu.on svg,.ac.on[data-save] svg{fill:currentColor}
 .st{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 0 8px}.st h3{font-size:18px;font-weight:750}
 .lk{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
@@ -529,9 +529,9 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <style id="catstyle"></style>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <script src="leaflet/leaflet.js"></script>
-<script src="arte.js?v=1.24"></script>
+<script src="arte.js?v=1.26"></script>
 <script src="mapa.js?v=1.22"></script>
-<script src="pueblos.js?v=1.24"></script>
+<script src="pueblos.js?v=1.26"></script>
 <script src="feriados.js?v=1.25"></script>
 
 
@@ -559,7 +559,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
     <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.25</div>
+    <div class="ver">V 1.26</div>
   </div>
 </section>
 
@@ -772,7 +772,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
-    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.25</small></div>
+    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.26</small></div>
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
     <button type="button" class="mi sh" id="sharebtn"><span data-ic="share-2"></span>Compartir la guía</button>
@@ -788,7 +788,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <button type="button" class="mi" id="accbtn" hidden><span data-ic="user-round"></span>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><span data-ic="log-in"></span>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><span data-ic="log-out"></span>Cerrar sesión</button>
-    <p class="credit">V 1.25 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.26 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -1036,7 +1036,7 @@ function appH(){return $('app').clientHeight||window.innerHeight;}
 
 /* ---------- diseño Costa (V 1.21): piezas comunes ---------- */
 function I(n,c){return '<svg class="u'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(LU[n]||'')+'</svg>';}
-var SUBI={Iglesia:'church','Café':'coffee',Playa:'umbrella',Recorrido:'ship',Actividad:'trees','Pastelería':'cake-slice',Salud:'cross',Combustible:'fuel',Transporte:'bus',Seguridad:'shield',Turismo:'info',Supermercado:'shopping-basket',Alojamiento:'bed'};
+var SUBI={Iglesia:'church','Café':'coffee',Playa:'umbrella',Recorrido:'ship',Actividad:'trees',Parque:'trees',Sendero:'footprints',Museo:'landmark','Panadería':'cake-slice','Pastelería':'cake-slice',Salud:'cross',Combustible:'fuel',Transporte:'bus',Seguridad:'shield',Turismo:'info',Supermercado:'shopping-basket',Alojamiento:'bed'};
 var CATI={cubiertos:'utensils',montana:'mountain',bolsa:'shopping-bag'};
 function catIcon(id){var c=CATS[id];if(!c)return I('map-pin');if(id==='servicios'&&c.icon==='cruz')return I('life-buoy');return CATI[c.icon]?I(CATI[c.icon]):svg(c.d,'u');}
 function placeIcon(p){return SUBI[p.sub]?I(SUBI[p.sub]):catIcon(p.cat);}
@@ -1762,7 +1762,7 @@ function openDetail(id){
   if(p.tel)h+='<div>'+I('phone')+'<dt>Teléfono</dt><dd><a href="'+esc(telHref(p.tel))+'">'+esc(fmtTel(p.tel))+'</a></dd></div>';
   if(web)h+='<div>'+I('globe')+'<dt>Web</dt><dd><a target="_blank" rel="noopener" href="'+esc(web)+'">'+esc(webLabel(web))+'</a></dd></div>';
   h+='<div>'+I('map-pin')+'<dt>Dónde</dt><dd>'+esc(p.town)+(p.lat==null?'<small>Ubicación por confirmar</small>':'')+'</dd></div>';
-  h+='<div>'+I('clock')+'<dt>Horario</dt><dd'+(w?' class="hs xn"':'')+'>'+(w?DNL.map(function(d,i){return '<span'+(i===hd?' class="hy"':'')+'><i>'+d+'</i>'+(/24 horas/i.test(p.hours)?'24 horas':w[i].length?w[i].map(function(q){return hhmm(q[0])+' a '+hhmm(q[1]);}).join('<br>'):'Cerrado')+(ferDe((i-hd+7)%7)?'<u class="ferd">Feriado</u>':'')+'</span>';}).join('')+'<small>'+(p.hs==='g'?'Según Google Maps':'Según la guía')+'. Confirma antes de ir.</small>':esc(p.hours||'No informado')+(p.hours?'':'<small>Conviene llamar antes</small>'))+(urgente(p)?'<span class="urg" style="display:block">En una emergencia llama al '+(p.sub==='Salud'?'<a href="tel:131">131</a> (ambulancia)':'<a href="tel:133">133</a> (Carabineros)')+'.</span>':'')+'</dd></div></dl>';
+  h+='<div>'+I('clock')+'<dt>Horario</dt><dd'+(w?' class="hs xn"':'')+'>'+(w?DNL.map(function(d,i){return '<span'+(i===hd?' class="hy"':'')+'><i>'+d+'</i><em class="hv">'+(/24 horas/i.test(p.hours)?'24 horas':w[i].length?w[i].map(function(q){return hhmm(q[0])+' a '+hhmm(q[1]);}).join('<br>'):'Cerrado')+(ferDe((i-hd+7)%7)?'<u class="ferd">Feriado</u>':'')+'</em></span>';}).join('')+'<small>'+(p.hs==='g'?'Según Google Maps':'Según la guía')+'. Confirma antes de ir.</small>':esc(p.hours||'No informado')+(p.hours?'':'<small>Conviene llamar antes</small>'))+(urgente(p)?'<span class="urg" style="display:block">En una emergencia llama al '+(p.sub==='Salud'?'<a href="tel:131">131</a> (ambulancia)':'<a href="tel:133">133</a> (Carabineros)')+'.</span>':'')+'</dd></div></dl>';
   h+='<a class="sug gmb" target="_blank" rel="noopener" href="'+esc(gmapUrl(p))+'">'+I('map-pin')+'Ver en Google Maps</a><p class="gmn">Horario, fotos y opiniones al día</p>';
   if(isAdm())h+='<div class="adm"><button type="button" data-edit="'+esc(id)+'">Editar lugar</button><button type="button" data-delplace="'+esc(id)+'">Quitar de la guía</button></div>';
   else if(isReg())h+='<button type="button" class="sug" data-aviso="1">'+I('message-circle')+'Sugerir otro lugar</button>';
