@@ -559,7 +559,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
     <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.26</div>
+    <div class="ver">V 1.27</div>
   </div>
 </section>
 
@@ -772,7 +772,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
-    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.26</small></div>
+    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.27</small></div>
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
     <button type="button" class="mi sh" id="sharebtn"><span data-ic="share-2"></span>Compartir la guía</button>
@@ -788,7 +788,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <button type="button" class="mi" id="accbtn" hidden><span data-ic="user-round"></span>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><span data-ic="log-in"></span>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><span data-ic="log-out"></span>Cerrar sesión</button>
-    <p class="credit">V 1.26 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.27 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -1221,7 +1221,8 @@ function closeAll(){['evedit','sheet','panel','editor','rtedit','picker','accoun
 var ylayer=null,yo=null;
 function initMap(){
   if(map)return;
-  map=L.map('map',{zoomSnap:0.25,minZoom:7.75,maxZoom:18,maxBounds:[[-43.9,-75.4],[-41.2,-72.2]],maxBoundsViscosity:0.8,zoomControl:false,attributionControl:false}).setView([-42.45,-73.68],9);
+  // el límite es bastante más grande que la isla: el menú tapa la mitad de abajo y el mapa tiene que poder correrse para mostrar todo arriba
+  map=L.map('map',{zoomSnap:0.25,minZoom:6.5,maxZoom:18,maxBounds:[[-48,-79.5],[-38.5,-68]],maxBoundsViscosity:0.8,zoomControl:false,attributionControl:false}).setView([-42.45,-73.68],9);
   var pueblos=L.layerGroup(TOWNS.map(function(t){return L.marker([t[1],t[2]],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<span class="town">'+esc(t[0])+'</span>',iconSize:[0,0]})});})).addTo(map);
   mapaBase(map,function(){map.removeLayer(pueblos);});
   rlayer=L.layerGroup().addTo(map);ylayer=L.layerGroup().addTo(map);layer=L.layerGroup().addTo(map);
