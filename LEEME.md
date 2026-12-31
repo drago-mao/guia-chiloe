@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.27
+# Chiloé a tu Manera – V 1.28
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,11 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Fragata portuguesa (V 1.28)
+- El servidor lee cada 2 horas la lista oficial de playas con prohibición de baño (`netlify/functions/avisos-playas.mjs`, página de Salud Responde) y las fichas de playa muestran el aviso solas: rojo si está prohibida, amarillo si no figura pero hay prohibición en otras playas de Chiloé.
+- Si la página cambia de forma o los números no cuadran, se mantiene la última lista leída, con su fecha; después de 7 días sin poder leerla, no se muestra nada.
+- "Playa Las Piedras" se compara con "Playa Rahue" (mismo sector).
 
 ## Feriados (V 1.25)
 - `public/feriados.js` calcula solo los feriados nacionales de cualquier año (incluye los que se mueven al lunes, Semana Santa y Fiestas Patrias). Si una ley agrega un feriado nuevo, se suma ahí. No incluye elecciones ni feriados regionales.

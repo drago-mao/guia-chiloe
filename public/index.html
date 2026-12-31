@@ -440,7 +440,7 @@ button,a{touch-action:manipulation}
 .f2{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:13px!important}
 .nt{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--ink)}.nt svg.u{width:13px;height:13px;fill:#E8A200;stroke:#E8A200}.nt small{font-weight:400;color:var(--muted);font-size:.9em}
 .est{font-size:13px;color:var(--muted)}.est b{font-weight:700}.est.a b{color:#0B7A4B}.est.c b{color:#B5402B}.est.f b{color:#8A5A00}
-.fera{display:flex;gap:10px;align-items:flex-start;margin:2px 0 14px;padding:11px 13px;border-radius:16px;background:#FFF1C9;color:#4A3300;font-size:13.5px;line-height:1.4}.fera svg{width:20px;height:20px;flex:none;margin-top:1px}.foto+.fera{margin-top:12px}.fera b{display:block;font-weight:700}
+.fera{display:flex;gap:10px;align-items:flex-start;margin:2px 0 14px;padding:11px 13px;border-radius:16px;background:#FFF1C9;color:#4A3300;font-size:13.5px;line-height:1.4}.fera svg{width:20px;height:20px;flex:none;margin-top:1px}.foto+.fera,.foto+#fragbox .fera{margin-top:12px}.fera a{color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap}.fera.peli{background:#FBDDD6;color:#6B1D10}.fera b{display:block;font-weight:700}
 .hv{font-style:normal}.ferd{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:99px;background:#FFF1C9;color:#6B4700;font-size:11px;font-weight:700;text-decoration:none;vertical-align:1px}
 .gu{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;color:var(--muted);padding:0}.gu.on{color:var(--accent)}.gu.on svg,.ac.on[data-save] svg{fill:currentColor}
 .st{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 0 8px}.st h3{font-size:18px;font-weight:750}
@@ -529,7 +529,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <style id="catstyle"></style>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <script src="leaflet/leaflet.js"></script>
-<script src="arte.js?v=1.26"></script>
+<script src="arte.js?v=1.28"></script>
 <script src="mapa.js?v=1.22"></script>
 <script src="pueblos.js?v=1.26"></script>
 <script src="feriados.js?v=1.25"></script>
@@ -559,7 +559,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
     <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.27</div>
+    <div class="ver">V 1.28</div>
   </div>
 </section>
 
@@ -772,7 +772,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
-    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.27</small></div>
+    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.28</small></div>
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
     <button type="button" class="mi sh" id="sharebtn"><span data-ic="share-2"></span>Compartir la guía</button>
@@ -788,7 +788,7 @@ a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0
     <button type="button" class="mi" id="accbtn" hidden><span data-ic="user-round"></span>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><span data-ic="log-in"></span>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><span data-ic="log-out"></span>Cerrar sesión</button>
-    <p class="credit">V 1.27 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.28 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -1057,6 +1057,19 @@ function semana(h){
 }
 function semDe(p){if(p._h!==p.hours){p._h=p.hours;p._w=semana(p.hours);}return p._w;}
 function hoyDia(){return (dowOf(santiagoNow().date)+6)%7;}
+/* fragata portuguesa: lista oficial de playas con prohibición de baño (la lee el servidor) */
+var FRAG=null,FRAG_ES={'las piedras':'rahue'}; // nuestra Playa Las Piedras está en el sector Rahue
+function loadAvisos(){api('GET','/avisos').then(function(r){FRAG=r.fragata&&r.fragata.playas?r.fragata:null;if(FRAG&&FRAG.playas.length){renderList();if(!$('detail').hidden&&curId)avisoFicha();}}).catch(function(){});}
+function playaKey(n){var k=norm(n).replace(/^playa (de )?/,'').trim();return FRAG_ES[k]||k;}
+// 'no' = prohibido bañarse; 'ojo' = no figura en la lista, pero hay fragata en otras playas de Chiloé
+function fragDe(p){if(!FRAG||!FRAG.playas.length||p.sub!=='Playa')return '';var k=playaKey(p.name);return FRAG.playas.some(function(q){return playaKey(q.n)===k;})?'no':'ojo';}
+function fragHtml(p){
+  var f=fragDe(p);if(!f)return '';
+  var de='Lista oficial del '+esc(FRAG.act)+(FRAG.horas>48?' (no hemos podido actualizarla)':'')+'.',ver=' <a target="_blank" rel="noopener" href="https://saludresponde.minsal.cl/fragata-portuguesa/">Ver la lista de hoy</a>';
+  return f==='no'?'<div class="fera peli">'+I('triangle-alert')+'<span><b>Prohibido bañarse: fragata portuguesa</b>No entres al agua ni toques las que veas en la orilla, aunque estén muertas. '+de+ver+'</span></div>'
+    :'<div class="fera">'+I('triangle-alert')+'<span><b>Hay fragata portuguesa en Chiloé</b>Esta playa no figura con prohibición, pero la lista cambia seguido: revísala antes de bañarte. '+de+ver+'</span></div>';
+}
+function avisoFicha(){var x=$('fragbox'),p=BYID[curId];if(x&&p)x.innerHTML=fragHtml(p);}
 /* feriados: ese día no se promete "Abierto", se pide confirmar */
 function ferDe(n){return FERIADOS.feriado(addDays(santiagoNow().date,n||0));}
 function urgente(p){return p.sub==='Seguridad'||(p.sub==='Salud'&&/hospital|cesfam|posta|cl[ií]nica|urgencia|sapu|sar\b/i.test(p.name));}
@@ -1081,7 +1094,7 @@ function imHtml(p){return '<span class="im">'+ARTE.lugar(p)+(p.photo>0?'<img loa
 function guHtml(p){var on=!!saved[p.id];return '<button type="button" class="gu'+(on?' on':'')+'" data-save="'+esc(p.id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Quitar de guardados: ':'Guardar ')+esc(p.name)+'">'+I('bookmark')+'</button>';}
 function card(p){
   var corto=(p.desc||'').split('.')[0];
-  return '<div class="fila k-'+p.cat+'" data-card="'+esc(p.id)+'"><button type="button" class="fb" data-open="'+esc(p.id)+'">'+imHtml(p)+'<span class="ft"><b>'+esc(p.name)+'</b><span class="f2">'+notaHtml(p)+'<span>'+esc(p.sub)+', '+esc(p.town)+'</span></span>'+(estHtml(p)||'<span class="est">'+esc(p.hours||corto)+'</span>')+'</span></button>'+guHtml(p)+'</div>';
+  return '<div class="fila k-'+p.cat+'" data-card="'+esc(p.id)+'"><button type="button" class="fb" data-open="'+esc(p.id)+'">'+imHtml(p)+'<span class="ft"><b>'+esc(p.name)+'</b><span class="f2">'+notaHtml(p)+'<span>'+esc(p.sub)+', '+esc(p.town)+'</span></span>'+(fragDe(p)==='no'?'<span class="est c"><b>Prohibido bañarse</b> fragata portuguesa</span>':estHtml(p)||'<span class="est">'+esc(p.hours||corto)+'</span>')+'</span></button>'+guHtml(p)+'</div>';
 }
 function tarj(p){return '<button type="button" class="tarj" data-open="'+esc(p.id)+'">'+imHtml(p)+'<b>'+esc(p.name)+'</b><span class="f2">'+notaHtml(p)+'<span>'+esc(p.town)+'</span></span>'+estHtml(p)+'</button>';}
 function toggleSave(id){if(saved[id])delete saved[id];else saved[id]=true;store.set(favKey(),JSON.stringify(saved));pushFavs();toast(saved[id]?'Guardado':'Quitado de guardados');if(cat==='guardados')drawMarkers();renderList();}
@@ -1757,6 +1770,7 @@ function openDetail(id){
   if(web)h+='<a class="ac so" target="_blank" rel="noopener" href="'+esc(web)+'" aria-label="'+esc(webLabel(web))+'" title="'+esc(webLabel(web))+'">'+I('globe')+'</a>';
   h+=so('share-2','data-share="'+esc(id)+'"','Compartir')+'</div>';
   h+='<div class="foto" id="phbox">'+ARTE.lugar(p)+'<em>Ilustración</em><img src="'+esc(photoSrc(p))+'" alt="Foto de '+esc(p.name)+'" onload="var e=this.previousElementSibling;if(e)e.remove()" onerror="this.remove()"></div>';
+  h+='<div id="fragbox">'+fragHtml(p)+'</div>';
   if(p.cat!=='visitar'&&!urgente(p))h+=ferAviso(false);
   if(p.desc)h+='<p class="de">'+esc(p.desc)+'</p>';
   h+='<dl class="inf">';
@@ -2594,7 +2608,7 @@ function showApp(){
   $('menubtn').innerHTML=(user.guest?I('user-round'):esc(String(user.name||'').trim().charAt(0).toUpperCase()||'·'))+'<i class="dot" id="menudot" hidden></i>';
   initMap();applyLayout();setSheet('half',false);refresh(false);updateAdmin();
   setTimeout(function(){map.invalidateSize();fit();},80);
-  Promise.all([loadPlaces(true),loadEvents()]).then(openHash);loadTides().then(function(){if(user&&cat===HOME&&!rt)renderList();});loadSugs();loadRutas().catch(function(){});
+  Promise.all([loadPlaces(true),loadEvents()]).then(function(){openHash();loadAvisos();});loadTides().then(function(){if(user&&cat===HOME&&!rt)renderList();});loadSugs();loadRutas().catch(function(){});
 }
 function openMenu(){lastFocus=document.activeElement;if(isAdm()){loadSugs();loadEvents();}$('menu').hidden=false;var b=[$('panelbtn'),$('sugbtn'),$('tidebtn2')].filter(function(x){return !x.hidden;})[0];if(b)b.focus();}
 function closeMenu(){$('menu').hidden=true;}

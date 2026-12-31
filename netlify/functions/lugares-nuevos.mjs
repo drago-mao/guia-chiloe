@@ -61,5 +61,10 @@ export const LUGARES_NUEVOS = [
         gmap: 'https://maps.app.goo.gl/gh7LeqsucxDYUZPn6'
       }
     ]
+  },
+  {
+    // Desde la V 1.28 el aviso de fragata portuguesa sale solo, de la lista oficial (avisos-playas.mjs).
+    id: 'fragata-automatica', lista: [],
+    quitar: [{ name: 'Playa Las Piedras', texto: 'Aviso del 30-12-2026: en Cucao y Rahue está prohibido bañarse por fragata portuguesa. No toques las que veas en la orilla y revisa saludresponde.minsal.cl/fragata-portuguesa antes de ir.' }]
   }
 ];

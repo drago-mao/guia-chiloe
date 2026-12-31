@@ -1,4 +1,4 @@
-// Servidor de "Chiloé a tu Manera" (V 1.24).
+// Servidor de "Chiloé a tu Manera" (V 1.28).
 // Maneja cuentas, perfiles (administrador / usuario registrado), secciones, lugares, fotos, sugerencias, favoritos, mareas, recorridos y eventos.
 // Los datos se guardan en Netlify Blobs. Quien no inicia sesión es "visualizador": solo puede mirar.
 import { getStore } from '@netlify/blobs';
@@ -8,6 +8,7 @@ import { PLACES as SEED_PLACES, TIDES as SEED_TIDES, TIDES_SRC as SEED_TIDES_SRC
 import { SETUP } from './setup.mjs';
 import { computeTides, chileDate, CALC_SRC } from './mareas-calc.mjs';
 import { CARGA, FIESTAS } from './fiestas-2027.mjs';
+import { traerFragata, FRAGATA_INICIAL } from './avisos-playas.mjs';
 import { LUGARES_NUEVOS } from './lugares-nuevos.mjs';
 import { leerEnlace, sacarEnlace } from './enlace-mapa.mjs';
 
@@ -455,6 +456,7 @@ export function createApi(kv, opts) {
       try {
         const places = (r ? r.data.places : SEED_PLACES).map((p) => Object.assign({}, p)), catIds = (await readCats()).cats.map((c) => c.id);
         for (const g of faltan) for (const l of g.lista) if (!places.some((p) => plain(p.name) === plain(l.name))) places.push(cleanPlace(l, null, catIds));
+        for (const g of faltan) for (const q of g.quitar || []) for (const p of places) if (p.name === q.name && p.desc.includes(q.texto)) p.desc = p.desc.replace(q.texto, '').trim();
         await data.setJSON('lugares', { places, at: now(), cargas: hechas.concat(faltan.map((g) => g.id)) }, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true });
         r = await data.getJSON('lugares');
       } catch (e) { console.error('No se pudieron cargar los lugares nuevos:', e && e.message); }
@@ -544,6 +546,19 @@ export function createApi(kv, opts) {
     if (method === 'GET' && path === '/mareas') {
       const r = await data.getJSON('mareas');
       return send(200, currentTides(r ? r.data : { tides: SEED_TIDES, src: SEED_TIDES_SRC }, now()));
+    }
+    // Aviso de fragata portuguesa: se vuelve a leer la lista oficial cada 2 horas (o a los 15 minutos si falló).
+    if (method === 'GET' && path === '/avisos') {
+      const g = await data.getJSON('fragata'), t = now();
+      let f = g ? g.data : Object.assign({ intento: 0 }, FRAGATA_INICIAL);
+      if (t - f.intento > (f.falla === false ? 120 : 15) * 60000) {
+        let n = null;
+        try { n = await traerFragata(opts && opts.fetch); } catch (e) { console.error('Fragata:', e && e.message); }
+        f = n ? { act: n.act, playas: n.playas, leido: t, intento: t, falla: false } : Object.assign({}, f, { intento: t, falla: true });
+        await data.setJSON('fragata', f).catch(() => {});
+      }
+      const horas = Math.round((t - f.leido) / 3600000);
+      return send(200, { fragata: horas > 24 * 7 ? null : { act: f.act, playas: f.playas, horas } });
     }
     if (method === 'GET' && path === '/eventos') {
       const u = await currentUser(req);

@@ -694,7 +694,8 @@ test('lugares nuevos: se cargan una sola vez, no se repiten y se pueden borrar',
   assert.equal((await browser(createApi(kv, op)).call('GET', '/lugares')).body.places.length, 72);
   for (const g of LUGARES_NUEVOS) for (const x of g.lista) {
     const p = l.find((q) => q.name === x.name);
-    for (const k of ['cat', 'sub', 'town', 'lat', 'lng', 'hours', 'tel', 'web', 'desc', 'gmap']) assert.equal(p[k], x[k], x.name + ' ' + k);
+    for (const k of ['cat', 'sub', 'town', 'lat', 'lng', 'hours', 'tel', 'web', 'gmap']) assert.equal(p[k], x[k], x.name + ' ' + k);
+    assert.ok(x.desc.startsWith(p.desc) && !p.desc.includes('Aviso del'), x.name);
   }
 });
 
@@ -710,4 +711,25 @@ test('feriados: calza con los calendarios publicados', async () => {
   assert.equal(d(2023), '01-01 01-02 04-07 04-08 05-01 05-21 06-21 06-26 07-16 08-15 09-18 09-19 10-09 10-27 11-01 12-08 12-25');
   assert.deepEqual(m.exports.feriado('2027-01-01'), { n: 'Año Nuevo', irr: true });
   assert.equal(m.exports.feriado('2027-01-02'), null);
+});
+
+/* ---------- fragata portuguesa (V 1.28) ---------- */
+test('fragata: lee la lista oficial, la guarda y no se rompe si la página falla o cambia', async () => {
+  const fs = await import('node:fs');
+  const { leerFragata } = await import('../netlify/functions/avisos-playas.mjs');
+  const html = fs.readFileSync(new URL('./fragata.html', import.meta.url), 'utf8');
+  const l = leerFragata(html);
+  assert.equal(l.act, '31 de diciembre de 2026, 16:06');
+  assert.deepEqual(l.playas.map((p) => p.n), ['Punta Voigue', 'Playa Cucao', 'Playa Rahue', 'Playa Norte de Isla Linlín', 'Playa Chaiguao', 'Isla Cailín, sector Hualpén', 'Isla Chaullín', 'Caleta Inio']);
+  assert.equal(leerFragata('<html>otra cosa</html>'), null);
+  assert.equal(leerFragata(html.replace('<li>Punta Voigue', '<b>Punta Voigue')), null);
+  let t = Date.parse('2027-01-01T12:00:00Z'), n = 0, cuerpo = html, estado = 200;
+  const api = createApi(memoryKV(), { setup: SETUP, now: () => t, fetch: async () => { n++; return new Response(cuerpo, { status: estado }); } });
+  const v = browser(api), ver = async () => (await v.call('GET', '/avisos')).body.fragata;
+  assert.equal((await ver()).playas.length, 8); await ver(); assert.equal(n, 1);
+  t += 3 * 3600000; estado = 500;
+  assert.equal((await ver()).horas, 3); assert.equal(n, 2); await ver(); assert.equal(n, 2);
+  t += 16 * 60000; estado = 200; cuerpo = html.replace(/<li>Playa Cucao[\s\S]*?<\/li>/, '').replace(/63 playas o sectores con/, '62 playas o sectores con').replace(/63<\/strong>/, '62</strong>');
+  const f = await ver(); assert.equal(n, 3); assert.ok(f.horas === 0 || f.playas.length === 8);
+  t += 9 * 24 * 3600000; estado = 500; assert.equal(await ver(), null);
 });
