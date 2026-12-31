@@ -554,7 +554,7 @@ button,a{touch-action:manipulation}
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
     <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.22</div>
+    <div class="ver">V 1.23</div>
   </div>
 </section>
 
@@ -767,7 +767,7 @@ button,a{touch-action:manipulation}
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
-    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.22</small></div>
+    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.23</small></div>
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
     <button type="button" class="mi sh" id="sharebtn"><span data-ic="share-2"></span>Compartir la guía</button>
@@ -783,7 +783,7 @@ button,a{touch-action:manipulation}
     <button type="button" class="mi" id="accbtn" hidden><span data-ic="user-round"></span>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><span data-ic="log-in"></span>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><span data-ic="log-out"></span>Cerrar sesión</button>
-    <p class="credit">V 1.22 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.23 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -2124,6 +2124,7 @@ function openEditor(p,opts){
   $('e-cat').value=CATS[p.cat]&&p.cat!=='guardados'?p.cat:(cat!=='guardados'&&CATS[cat]?cat:CATLIST[0].id);
   $('e-sub').value=p.sub||'';
   fillSelect($('e-town'),TOWN_OPTS,p.town||(TOWN_OPTS.indexOf(zone)>=0?zone:'Castro'));
+  $('e-town').setAttribute('data-mano',p.town?'1':'');
   $('e-hours').value=p.hours||'';$('e-tel').value=p.tel||'';$('e-web').value=p.web||'';$('e-desc').value=p.desc||'';
   $('e-lat').value=p.lat==null?'':p.lat;$('e-lng').value=p.lng==null?'':p.lng;
   $('e-rating').value=p.rating==null?'':p.rating;$('e-count').value=p.count?p.count:'';
@@ -2176,18 +2177,33 @@ $('e-rmphoto').addEventListener('click',function(){ed.photoData=null;ed.photoRem
 /* ---------- selector de ubicación en el mapa ---------- */
 var pkMap=null,pkDone=null;
 function townCenter(n){for(var i=0;i<TOWNS.length;i++)if(TOWNS[i][0]===n)return [TOWNS[i][1],TOWNS[i][2]];return [-42.47,-73.78];}
+// Punto que se está mirando: el centro de la parte visible del mapa (sin lo que tapan el buscador y el menú deslizable).
+function vistaActual(){
+  if(!map)return null;
+  var s=map.getSize();if(!s.x||!s.y)return null;
+  var top=DESK?0:70,pad=visPad();if(s.y-top-pad<80)pad=0; // con el menú arriba del todo se usa el mapa completo
+  return {c:map.containerPointToLatLng([s.x/2,top+(s.y-top-pad)/2]),z:Math.max(8,Math.min(18,Math.round(map.getZoom()*2)/2))};
+}
+// k: 'e' (lugar) o 'v' (evento). Si ya tiene punto, parte ahí; si no, en lo que se está mirando.
+// Si se eligió un pueblo a mano en el formulario y el mapa muestra la isla entera, parte en ese pueblo.
+function pickLoc(k,done){
+  var la=num($(k+'-lat').value),ln=num($(k+'-lng').value),t=$(k+'-town'),v=vistaActual();
+  if(la!==null&&ln!==null&&isFinite(la)&&isFinite(ln))openPicker([la,ln],16,done);
+  else if(!v||(v.z<11&&t.getAttribute('data-mano')==='1'))openPicker(townCenter(t.value),13,done);
+  else openPicker(v.c,v.z,done);
+}
+['e-town','v-town'].forEach(function(id){$(id).addEventListener('change',function(){this.setAttribute('data-mano','1');});});
 function openPicker(center,zoom,done){
   pkDone=done;
   openOvl('picker','#pk-back');
   if(!pkMap){
-    pkMap=L.map('pk-map',{zoomSnap:0.5,minZoom:8,maxZoom:18,maxBounds:[[-43.5,-74.8],[-41.4,-72.5]],maxBoundsViscosity:0.8,attributionControl:false});
+    pkMap=L.map('pk-map',{zoomSnap:0.5,minZoom:8,maxZoom:18,maxBounds:[[-43.5,-74.8],[-41.4,-72.5]],maxBoundsViscosity:0.8,attributionControl:false}).setView(center,zoom);
     mapaBase(pkMap);
   }
   setTimeout(function(){pkMap.invalidateSize();pkMap.setView(center,zoom,{animate:false});},60);
 }
 $('e-pick').addEventListener('click',function(){
-  var la=num($('e-lat').value),ln=num($('e-lng').value),has=la!==null&&ln!==null&&isFinite(la)&&isFinite(ln);
-  openPicker(has?[la,ln]:townCenter($('e-town').value),has?16:13,function(a,b){
+  pickLoc('e',function(a,b){
     $('e-lat').value=a.toFixed(6);$('e-lng').value=b.toFixed(6);$('e-link').value='';$('e-linkmsg').textContent='';locText();
   });
 });
@@ -2428,6 +2444,7 @@ function openEventEditor(e,mode,from){
   $('v-name').value=e.titulo||'';$('v-from').value=desde;$('v-to').value=hasta;$('v-hour').value=e.hora||'';$('v-hourto').value=e.horaFin||'';
   $('v-anual').checked=!!e.anual;
   fillSelect($('v-town'),TOWN_OPTS,e.town||(TOWN_OPTS.indexOf(zone)>=0?zone:'Castro'));
+  $('v-town').setAttribute('data-mano',e.town?'1':'');
   $('v-guide').innerHTML=guideOptions();
   $('v-lugar').value=e.lugar||'';$('v-lat').value=e.lat==null?'':e.lat;$('v-lng').value=e.lng==null?'':e.lng;
   $('v-price').value=e.precio||'';$('v-desc').value=e.desc||'';$('v-web').value=e.web||'';$('v-tel').value=e.tel||'';
@@ -2499,8 +2516,7 @@ $('v-guide').addEventListener('change',function(){
 });
 $('v-link').addEventListener('input',function(){linkLoc('v',evLocText);});
 $('v-pick').addEventListener('click',function(){
-  var la=num($('v-lat').value),ln=num($('v-lng').value),has=la!==null&&ln!==null&&isFinite(la)&&isFinite(ln);
-  openPicker(has?[la,ln]:townCenter($('v-town').value),has?16:13,function(a,b){
+  pickLoc('v',function(a,b){
     $('v-lat').value=a.toFixed(6);$('v-lng').value=b.toFixed(6);$('v-link').value='';$('v-linkmsg').textContent='';evLocText();
   });
 });

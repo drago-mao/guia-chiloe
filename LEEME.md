@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.22
+# Chiloé a tu Manera – V 1.23
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,10 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Elegir en el mapa (V 1.23)
+- Al agregar un lugar o evento, el mapa para elegir el punto parte en **lo que se está mirando** en el mapa principal, con el mismo acercamiento. Si ya tenía punto, parte ahí.
+- Usa el mismo mapa de calles que la pantalla principal.
 
 ## Fiestas costumbristas 2027 (V 1.22)
 - `netlify/functions/fiestas-2027.mjs` tiene las fiestas de enero a marzo de 2027 de Ancud, Castro, Puqueldón, Quinchao y Curaco de Vélez, tomadas de los calendarios municipales publicados en fiestascostumbristas.cl (31-12-2026).
