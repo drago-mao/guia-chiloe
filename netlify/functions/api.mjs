@@ -1,4 +1,4 @@
-// Servidor de "Chiloé a tu Manera" (V 1.21).
+// Servidor de "Chiloé a tu Manera" (V 1.22).
 // Maneja cuentas, perfiles (administrador / usuario registrado), secciones, lugares, fotos, sugerencias, favoritos, mareas, recorridos y eventos.
 // Los datos se guardan en Netlify Blobs. Quien no inicia sesión es "visualizador": solo puede mirar.
 import { getStore } from '@netlify/blobs';
@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { PLACES as SEED_PLACES, TIDES as SEED_TIDES, TIDES_SRC as SEED_TIDES_SRC } from './seed.mjs';
 import { SETUP } from './setup.mjs';
 import { computeTides, chileDate, CALC_SRC } from './mareas-calc.mjs';
+import { CARGA, FIESTAS } from './fiestas-2027.mjs';
 import { leerEnlace } from './enlace-mapa.mjs';
 
 const scrypt = promisify(_scrypt);
@@ -299,6 +300,29 @@ export function cleanEvent(input, prev) {
   };
 }
 
+/* ---------- carga de fiestas costumbristas (V 1.22) ---------- */
+// Agrega una lista de fiestas a los eventos UNA sola vez. Si el evento ya estaba (misma comuna, mismo día de inicio y
+// nombre o lugar parecido) no lo repite: solo completa la hora y la ubicación si estaban vacías.
+const COMUNES = new Set('fiesta fiestas festival costumbrista costumbristas encuentro muestra campeonato nacional gran parque municipal sector sede isla iglesia lugar confirmar publicado ancud castro puqueldon quinchao curaco velez achao folclorica folclorico cultural gastronomica gastronomia religiosa folclore tradicion tradiciones'.split(' '));
+const palabras = (e) => new Set((e.titulo + ' ' + e.lugar).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !COMUNES.has(w)));
+export function mismoEvento(a, b) {
+  if (a.desde !== b.desde || a.town !== b.town) return false;
+  const pa = palabras(a);
+  for (const w of palabras(b)) if (pa.has(w)) return true;
+  return false;
+}
+export function sumarFiestas(lista, fiestas, t) {
+  const antes = lista.map((e) => Object.assign({}, e)), nuevas = [];
+  for (const f of fiestas) {
+    if (antes.some((e) => e.id === f.id)) continue;
+    const ya = antes.find((e) => mismoEvento(e, f));
+    if (!ya) { nuevas.push(Object.assign(cleanEvent(f, null), { id: f.id, ok: true, by: 'Calendario 2027', byEmail: '', at: t, upd: t })); continue; }
+    if (ya.lat === null && f.lat !== null) { ya.lat = f.lat; ya.lng = f.lng; }
+    if (!ya.hora && f.hora) { ya.hora = f.hora; ya.horaFin = f.horaFin; }
+  }
+  return antes.concat(nuevas);
+}
+
 /* ---------- mareas siempre al día ---------- */
 // Se entregan desde AYER hasta 30 días después de hoy (hora de Chile). Los días que el administrador cargó a mano
 // (o los de la tabla inicial) se respetan; todos los demás se calculan solos (mareas-calc.mjs).
@@ -455,15 +479,23 @@ export function createApi(kv, opts) {
 
   /* --- eventos --- */
   async function readEvents() {
-    const r = await data.getJSON('eventos');
-    return r ? { list: r.data.events || [], etag: r.etag } : { list: [], etag: null };
+    let r = await data.getJSON('eventos');
+    const carga = opts && opts.fiestas;
+    if (carga && !(r && (r.data.cargas || []).includes(carga.id))) {
+      try {
+        const cargas = ((r && r.data.cargas) || []).concat(carga.id);
+        await data.setJSON('eventos', { events: sumarFiestas((r && r.data.events) || [], carga.lista, now()), at: now(), cargas }, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true });
+        r = await data.getJSON('eventos'); // si otra visita la hizo al mismo tiempo, se lee la de ella
+      } catch (e) { console.error('No se pudieron cargar las fiestas:', e && e.message); }
+    }
+    return r ? { list: r.data.events || [], cargas: r.data.cargas || [], etag: r.etag } : { list: [], cargas: [], etag: null };
   }
   async function mutateEvents(fn) {
     for (let i = 0; i < 6; i++) {
       const cur = await readEvents();
       const result = fn(cur.list.map((e) => Object.assign({}, e)));
       if (result.list.length > MAX_EVENTS) throw new HttpError(400, 'Hay demasiados eventos guardados.');
-      const w = await data.setJSON('eventos', { events: result.list, at: now() }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+      const w = await data.setJSON('eventos', { events: result.list, at: now(), cargas: cur.cargas }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
       if (!w || w.modified !== false) return result.value;
     }
     throw new HttpError(409, 'Otra persona editó al mismo tiempo. Vuelve a intentarlo.');
@@ -875,7 +907,7 @@ export function createApi(kv, opts) {
 /* ---------- Netlify ---------- */
 let api = null;
 export default async (req, context) => {
-  if (!api) api = createApi(blobKV);
+  if (!api) api = createApi(blobKV, { fiestas: { id: CARGA, lista: FIESTAS } });
   const ip = (context && context.ip) || req.headers.get('x-nf-client-connection-ip') || 'sin-ip';
   return api(req, ip);
 };

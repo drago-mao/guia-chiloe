@@ -43,7 +43,7 @@ function webgl(){try{var c=document.createElement('canvas');return!!(c.getContex
 window.mapaBase=function(map,listo){
   var c=costa().addTo(map),fin=false;map.getContainer().style.background=SEA;
   function hecho(t){if(fin&&t!=='osm')return;fin=true;map.removeLayer(c);if(listo)listo(t);}
-  function clasico(){if(fin||clasico.on)return;clasico.on=true;var t=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});t.once('tileload',function(){hecho('osm');});t.addTo(map);}
+  function clasico(){if(fin||clasico.on)return;clasico.on=true;var t=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'osmt'});t.once('tileload',function(){hecho('osm');});t.addTo(map);}
   if(!webgl()){clasico();return;}
   cargar().then(function(){
     var lay=L.maplibreGL({style:estilo(),interactive:false,attributionControl:false}).addTo(map),m=lay.getMaplibreMap(),ok=false;

@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.21
+# Chiloé a tu Manera – V 1.22
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,14 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Fiestas costumbristas 2027 (V 1.22)
+- `netlify/functions/fiestas-2027.mjs` tiene las fiestas de enero a marzo de 2027 de Ancud, Castro, Puqueldón, Quinchao y Curaco de Vélez, tomadas de los calendarios municipales publicados en fiestascostumbristas.cl (31-12-2026).
+- Se agregan a los eventos **una sola vez**, la primera vez que alguien abre la guía. Después se editan o borran como cualquier evento y no vuelven a aparecer.
+- Si un evento ya estaba (misma comuna, mismo día y nombre o lugar parecido) no se repite: solo se completa la hora y la ubicación si estaban vacías.
+- Las ubicaciones son aproximadas al sector (OpenStreetMap). Quedan sin punto en el mapa las que no tienen lugar publicado.
+- No se incluyó: Festival Costumbrista Estero Chacao (el municipio publica dos fechas: 23–24 de enero y 13–14 de febrero) ni las actividades deportivas o recreativas.
+- Para otro año: crear un archivo igual con otro nombre de `CARGA` y cambiarlo al final de `api.mjs`.
 
 ## Diseño Costa (V 1.21)
 - **Mapa grande, como Google Maps:** buscador arriba, botones redondos al costado (Mareas, Pueblos, Mi ubicación; el administrador también tiene Agregar), **menú deslizable** abajo con tres alturas y **secciones fijas** en una barra transparente: Comer, Visitar, Comprar, Servicios, Rutas y Eventos.

@@ -619,3 +619,29 @@ test('el lector de enlaces pide sesión iniciada', async () => {
   assert.equal(r.status, 200); assert.equal(r.body.lat, -42.48);
   assert.equal((await v.call('POST', '/enlace-mapa', { enlace: 'hola' })).status, 422);
 });
+
+/* ---------- carga de fiestas costumbristas (V 1.22) ---------- */
+test('fiestas 2027: se cargan una sola vez, sin repetir los eventos que ya estaban', async () => {
+  const { FIESTAS, CARGA } = await import('../netlify/functions/fiestas-2027.mjs');
+  const { sumarFiestas, cleanEvent, EV_ID } = await import('../netlify/functions/api.mjs');
+  assert.equal(new Set(FIESTAS.map((f) => f.id)).size, FIESTAS.length);
+  for (const f of FIESTAS) {
+    assert.ok(EV_ID.test(f.id), f.id);
+    const c = cleanEvent(f, null);
+    for (const k of ['titulo', 'desde', 'hasta', 'hora', 'horaFin', 'town', 'lugar', 'lat', 'lng', 'precio', 'desc', 'web', 'tel']) assert.equal(c[k], f[k], f.titulo + ' ' + k);
+  }
+  // los que Drago ya tenía publicados el 31-12-2026
+  const ya = [["14° Encuentro de Cultores en Acordeón", "2027-01-01", "Ancud", "Parque Bellavista, Ancud"], ["Show Inicio de Verano", "2027-01-08", "Quinchao", "Quinchao (lugar por confirmar)"], ["Encuentro Huilliche El Canelo de Calen", "2027-01-09", "Dalcahue", "Cruce Calen - San Juan, Dalcahue"], ["Fiesta de la Chochoca", "2027-01-09", "Quinchao", "Putique, Quinchao"], ["Fiesta de la Esquila", "2027-01-10", "Curaco de Vélez", "Parque Municipal de Palqui, Curaco de Vélez"], ["Básquetbol Copa Achao", "2027-01-11", "Quinchao", "Quinchao (lugar por confirmar)"], ["Campeonato Nacional de Cueca Infantil", "2027-01-12", "Quinchao", "Quinchao (lugar por confirmar)"], ["III Aniversario Museo de la Papa", "2027-01-16", "Dalcahue", "Museo de la Papa, sector Quiquel, Dalcahue"], ["XIII FAVAT", "2027-01-16", "Curaco de Vélez", "Parque Municipal Los Molinos, Curaco de Vélez"], ["III Minga de Gastronomía y Folclore", "2027-01-16", "Puqueldón", "Chulchuy, Puqueldón"], ["Peña Folclórica Rosario Hueicha Leviñanco", "2027-01-16", "Quinchao", "Quinchao (lugar por confirmar)"], ["Fiesta del Nazareno de Cahuach", "2027-01-17", "Quinchao", "Iglesia de Caguach, isla Caguach"]]
+    .map(([titulo, desde, town, lugar], i) => Object.assign(cleanEvent({ titulo, desde, town, lugar }, null), { id: 'eprevio' + i, ok: true }));
+  const res = sumarFiestas(ya, FIESTAS, 1);
+  assert.equal(res.length, ya.length + FIESTAS.length - 8);
+  const esquila = res.find((e) => e.id === 'eprevio4');
+  assert.equal(esquila.hora, '10:00'); assert.equal(esquila.lat, -42.4097); assert.equal(esquila.titulo, 'Fiesta de la Esquila');
+
+  const kv = memoryKV(), op = { setup: SETUP, fiestas: { id: CARGA, lista: FIESTAS } };
+  const v = browser(createApi(kv, op));
+  const evs = (await v.call('GET', '/eventos')).body.events;
+  assert.equal(evs.length, FIESTAS.length);
+  assert.equal((await v.call('GET', '/eventos')).body.events.length, FIESTAS.length);
+  assert.equal((await browser(createApi(kv, op)).call('GET', '/eventos')).body.events.length, FIESTAS.length);
+});
