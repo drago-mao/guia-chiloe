@@ -645,3 +645,51 @@ test('fiestas 2027: se cargan una sola vez, sin repetir los eventos que ya estab
   assert.equal((await v.call('GET', '/eventos')).body.events.length, FIESTAS.length);
   assert.equal((await browser(createApi(kv, op)).call('GET', '/eventos')).body.events.length, FIESTAS.length);
 });
+
+/* ---------- enlace de Google Maps, pueblo y sección (V 1.24) ---------- */
+test('lugares: el enlace de Google Maps se guarda solo si es de Google y no se pierde al editar', async () => {
+  const { admin } = await withAdmin();
+  const g = 'https://maps.app.goo.gl/gqfY79C1bgW6GvXi8';
+  const p = (await admin.call('POST', '/lugares', { place: place({ gmap: g }) })).body.place;
+  assert.equal(p.gmap, g);
+  assert.equal((await admin.call('POST', '/lugares', { place: place({ id: p.id }) })).body.place.gmap, g);
+  assert.equal((await admin.call('POST', '/lugares', { place: place({ id: p.id, gmap: '' }) })).body.place.gmap, '');
+  assert.equal((await admin.call('POST', '/lugares', { place: place({ gmap: 'https://malo.example/maps' }) })).body.place.gmap, '');
+  assert.equal((await admin.call('POST', '/lugares', { place: place({ gmap: 'javascript:alert(1)' }) })).body.place.gmap, '');
+});
+test('pueblo según el punto y sección según el nombre', async () => {
+  const fs = await import('node:fs');
+  const m = { exports: {} };
+  new Function('module', fs.readFileSync(new URL('../public/pueblos.js', import.meta.url), 'utf8'))(m);
+  const { pueblo, seccion, nombreEnlace } = m.exports;
+  assert.equal(pueblo(-41.8621784, -73.9848094), 'Ancud');
+  assert.equal(pueblo(-42.4793, -73.7607), 'Castro');
+  assert.equal(pueblo(-42.5984, -74.1301), 'Cucao');
+  assert.equal(pueblo(-42.4398, -73.5919), 'Curaco de Vélez');
+  assert.equal(pueblo(-41.8272, -73.5282), 'Ancud');
+  assert.equal(pueblo(-33.45, -70.66), '');
+  assert.deepEqual(seccion('Museo Prehistórico de Quilo'), { cat: 'visitar', sub: 'Museo' });
+  assert.equal(seccion('Café del Museo').sub, 'Café');
+  assert.equal(seccion('Hospital de Castro').sub, 'Salud');
+  assert.equal(seccion('Barrio Alto'), null);
+  assert.equal(nombreEnlace('https://www.google.com/maps/place/Corteza+Panaderi%CC%81a/@-42.6260463,-73.7757383,491m/'), 'Corteza Panadería');
+  assert.equal(nombreEnlace('https://www.google.com/maps/place/Museo+Prehist%C3%B3rico+de+Quilo/@-41.86,-73.98,308m'), 'Museo Prehistórico de Quilo');
+});
+
+test('enlace largo con dos lugares: se usa el que está abierto, no el que se miró antes', async () => {
+  const { coordenadas } = await import('../netlify/functions/enlace-mapa.mjs');
+  const u = 'https://www.google.com/maps/place/Corteza+Panaderi%CC%81a/@-42.6260463,-73.7757383,491m/data=!3m1!1e3!4m14!1m7!3m6!1s0x9622efb2f1a44cc9:0xa5d02c193965cb50!2sMuseo+Prehist%C3%B3rico+de+Quilo!8m2!3d-41.8621784!4d-73.9848094!16s%2Fg%2F11c2q359fn!3m5!1s0x96221f1e5a823213:0x617d74b6764319cc!8m2!3d-42.6260049!4d-73.7737418!16s%2Fg%2F11tf_sfs6r';
+  assert.deepEqual(coordenadas(u), { lat: -42.6260049, lng: -73.7737418 });
+});
+test('lugares nuevos: se cargan una sola vez, no se repiten y se pueden borrar', async () => {
+  const { LUGARES_NUEVOS } = await import('../netlify/functions/lugares-nuevos.mjs');
+  const kv = memoryKV(), op = { setup: SETUP, lugares: LUGARES_NUEVOS };
+  const admin = browser(createApi(kv, op));
+  await admin.call('POST', '/instalar', { codigo: CODE, name: 'Drago', email: 'a@b.cl', password: 'clave-larga-1' });
+  const l = (await admin.call('GET', '/lugares')).body.places;
+  assert.equal(l.length, 66);
+  const c = l.find((p) => p.name === 'Corteza Panadería');
+  assert.equal(c.town, 'Chonchi'); assert.ok(c.gmap.startsWith('https://www.google.com/maps/place/Corteza'));
+  assert.equal((await admin.call('DELETE', '/lugares/' + c.id)).status, 200);
+  assert.equal((await browser(createApi(kv, op)).call('GET', '/lugares')).body.places.length, 65);
+});

@@ -36,7 +36,7 @@ function nombre(u) {
   const m = u.pathname.match(/\/place\/([^/@]+)/);
   let t = m ? m[1] : (u.searchParams.get('q') || '');
   try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch { /* se usa tal cual */ }
-  t = t.split(',')[0].trim();
+  t = t.normalize('NFC').split(',')[0].trim();
   return /^[-\d.°'"NSEWO\s]+$/i.test(t) ? '' : t.slice(0, 120);
 }
 // La página del lugar trae el punto en su configuración: [[[altura, longitud, latitud]…

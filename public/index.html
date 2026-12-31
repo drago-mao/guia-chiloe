@@ -521,13 +521,15 @@ button,a{touch-action:manipulation}
 }
 @media (min-width:700px) and (max-width:899px){.hoja.ovl{left:0;right:0;width:auto;max-width:none;transform:none}}
 @media (max-width:899px){#zin,#zout{display:none}}
+.leaflet-container img.osmt{width:257px!important;height:257px!important}
+a.gmb{text-decoration:none;color:var(--ink);margin-top:16px}p.gmn{margin:6px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
 </style>
-<style id="catstyle">.leaflet-container img.osmt{width:257px!important;height:257px!important}
-</style>
+<style id="catstyle"></style>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <script src="leaflet/leaflet.js"></script>
-<script src="arte.js?v=1.21"></script>
+<script src="arte.js?v=1.24"></script>
 <script src="mapa.js?v=1.22"></script>
+<script src="pueblos.js?v=1.24"></script>
 
 
 </head>
@@ -554,7 +556,7 @@ button,a{touch-action:manipulation}
     <p class="note">Sin cuenta puedes ver el mapa, los lugares y las mareas. Con una cuenta también guardas favoritos en todos tus aparatos y puedes sugerir lugares.</p>
     <button type="button" class="linkbtn" id="sharelogin">Compartir la guía con alguien</button>
     <button type="button" class="linkbtn" id="setup-link" hidden>Primera vez: configurar al administrador</button>
-    <div class="ver">V 1.23</div>
+    <div class="ver">V 1.24</div>
   </div>
 </section>
 
@@ -767,7 +769,7 @@ button,a{touch-action:manipulation}
 <section id="menu" class="pop" hidden aria-label="Menú">
   <div class="scrim" data-closemenu="1"></div>
   <div class="pcard gut" role="dialog" aria-label="Menú">
-    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.23</small></div>
+    <div class="mlogo"><div class="xlogo"><span data-marca></span><div><b>Chiloé</b><span>a tu manera</span></div></div><small>V 1.24</small></div>
     <div class="pwho"><b id="menuwho"></b><span id="menurole"></span></div>
     <p class="note" id="guestnote" hidden style="margin:0 0 12px">Estás como visualizador: puedes mirar todo. Crea una cuenta para guardar favoritos en todos tus aparatos y sugerir lugares.</p>
     <button type="button" class="mi sh" id="sharebtn"><span data-ic="share-2"></span>Compartir la guía</button>
@@ -783,7 +785,7 @@ button,a{touch-action:manipulation}
     <button type="button" class="mi" id="accbtn" hidden><span data-ic="user-round"></span>Mi cuenta</button>
     <button type="button" class="mi" id="loginbtn" hidden><span data-ic="log-in"></span>Crear cuenta o entrar</button>
     <button type="button" class="mi" id="out" hidden><span data-ic="log-out"></span>Cerrar sesión</button>
-    <p class="credit">V 1.23 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
+    <p class="credit">V 1.24 · Mapa: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap · Costa: geoBoundaries (CC BY 4.0) · Leaflet y MapLibre · Íconos: Lucide · Mareas: TICON-4 (CC BY 4.0) y Neaps</p>
   </div>
 </section>
 </main>
@@ -905,9 +907,10 @@ function webLabel(u){if(/drive\.google|qrcarta|canva/.test(u))return 'Ver carta 
 function fmtTel(t){return String(t||'').replace(/^(\+56)(9)(\d{4})(\d{4})$/,'$1 $2 $3 $4').replace(/^(\+56)(65)(\d{3})(\d{4})$/,'$1 $2 $3 $4');}
 function telHref(t){return 'tel:'+String(t).replace(/[^\d+]/g,'');}
 function $(id){return document.getElementById(id);}
+// Un enlace largo puede traer varios lugares (los que se miraron antes): el último es el que está abierto.
 function parseMaps(u){
   if(!u)return null;
-  var m=u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||u.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/)||u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);
+  var t=u.match(/!3d-?\d+\.\d+!4d-?\d+\.\d+/g),m=(t&&t[t.length-1].match(/!3d(.+)!4d(.+)/))||u.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/)||u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);
   if(!m)return null;var la=+m[1],ln=+m[2];
   return (la<-41.5&&la>-43.3&&ln>-74.8&&ln<-72.5)?{lat:la,lng:ln}:null;
 }
@@ -944,7 +947,7 @@ function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeou
 function fromServer(p){
   return {id:String(p.id),cat:CATS[p.cat]&&p.cat!=='guardados'?p.cat:CATLIST[0].id,sub:p.sub||'Otro',name:p.name,town:p.town||'Otro',zone:ZONE[p.town]||'Otro',
     lat:typeof p.lat==='number'?p.lat:null,lng:typeof p.lng==='number'?p.lng:null,hours:p.hours||'',tel:p.tel||'',
-    rating:typeof p.rating==='number'?p.rating:null,count:p.count||0,desc:p.desc||'',web:p.web||'',hs:p.hs||'',photo:p.photo||0};
+    rating:typeof p.rating==='number'?p.rating:null,count:p.count||0,desc:p.desc||'',web:p.web||'',gmap:p.gmap||'',hs:p.hs||'',photo:p.photo||0};
 }
 function loadPlaces(fitAfter){
   return api('GET','/lugares').then(function(r){
@@ -1729,6 +1732,8 @@ function resetRutas(t){
 var lastFocus=null,photoCache={},curId=null;
 function photoSrc(p){return p.photo>0?'/api/foto/'+encodeURIComponent(p.id)+'?v='+p.photo:'fotos/'+encodeURIComponent(p.id)+'.jpg';}
 function infoRow(ic,inner){return '<div class="irowi">'+svg(ic)+'<span>'+inner+'</span></div>';}
+// Si el lugar tiene guardado su enlace de Google Maps se usa ese; si no, se busca por nombre y pueblo.
+function gmapUrl(p){return safeUrl(p.gmap)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+', '+(p.town&&p.town!=='Otro'&&p.name.indexOf(p.town)<0?p.town+', ':'')+'Chiloé, Chile');}
 function openDetail(id){
   var p=BYID[id];if(!p)return;curId=id;sel=id;
   var on=!!saved[id],web=safeUrl(p.web),w=semDe(p),hd=hoyDia(),nueva=$('detail').hidden;
@@ -1747,6 +1752,7 @@ function openDetail(id){
   if(web)h+='<div>'+I('globe')+'<dt>Web</dt><dd><a target="_blank" rel="noopener" href="'+esc(web)+'">'+esc(webLabel(web))+'</a></dd></div>';
   h+='<div>'+I('map-pin')+'<dt>Dónde</dt><dd>'+esc(p.town)+(p.lat==null?'<small>Ubicación por confirmar</small>':'')+'</dd></div>';
   h+='<div>'+I('clock')+'<dt>Horario</dt><dd'+(w?' class="hs xn"':'')+'>'+(w?DNL.map(function(d,i){return '<span'+(i===hd?' class="hy"':'')+'><i>'+d+'</i>'+(/24 horas/i.test(p.hours)?'24 horas':w[i].length?w[i].map(function(q){return hhmm(q[0])+' a '+hhmm(q[1]);}).join('<br>'):'Cerrado')+'</span>';}).join('')+'<small>'+(p.hs==='g'?'Según Google Maps':'Según la guía')+'. Confirma antes de ir.</small>':esc(p.hours||'No informado')+(p.hours?'':'<small>Conviene llamar antes</small>'))+(urgente(p)?'<span class="urg" style="display:block">En una emergencia llama al '+(p.sub==='Salud'?'<a href="tel:131">131</a> (ambulancia)':'<a href="tel:133">133</a> (Carabineros)')+'.</span>':'')+'</dd></div></dl>';
+  h+='<a class="sug gmb" target="_blank" rel="noopener" href="'+esc(gmapUrl(p))+'">'+I('map-pin')+'Ver en Google Maps</a><p class="gmn">Horario, fotos y opiniones al día</p>';
   if(isAdm())h+='<div class="adm"><button type="button" data-edit="'+esc(id)+'">Editar lugar</button><button type="button" data-delplace="'+esc(id)+'">Quitar de la guía</button></div>';
   else if(isReg())h+='<button type="button" class="sug" data-aviso="1">'+I('message-circle')+'Sugerir otro lugar</button>';
   $('detail').innerHTML=h+'</div>';openOvl('detail');
@@ -1756,7 +1762,7 @@ function openDetail(id){
 /* ---------- sugerir un lugar ---------- */
 function openSheet(){
   if(!$('s-town').options.length)$('s-town').innerHTML=TOWN_OPTS.map(function(t){return '<option>'+esc(t)+'</option>';}).join('');
-  $('s-done').hidden=true;$('sg-form').hidden=false;$('s-msg').textContent='';
+  $('s-town').setAttribute('data-mano','');$('s-done').hidden=true;$('sg-form').hidden=false;$('s-msg').textContent='';
     openOvl('sheet');
 }
 var sPhoto='';
@@ -1767,7 +1773,10 @@ function sendSug(e){
   var mapUrl=$('s-map').value.trim(),c=parseMaps(mapUrl),btn=$('s-go');
   var doc={name:name,cat:$('s-cat').value,town:$('s-town').value,tel:$('s-tel').value.trim(),web:safeUrl($('s-web').value),mapUrl:mapUrl,lat:c?c.lat:null,lng:c?c.lng:null,note:$('s-note').value.trim().slice(0,600),photo:sPhoto};
   btn.disabled=true;btn.textContent='Enviando…';msg.textContent='';
-  (c||!mapUrl?Promise.resolve():askLink(mapUrl).then(function(r){doc.lat=r.lat;doc.lng=r.lng;}).catch(function(){})).then(function(){return api('POST','/sugerencias',doc);}).then(function(){
+  (c||!mapUrl?Promise.resolve():askLink(mapUrl).then(function(r){doc.lat=r.lat;doc.lng=r.lng;}).catch(function(){})).then(function(){
+    var q=doc.lat!=null&&$('s-town').getAttribute('data-mano')!=='1'?PUEBLOS.pueblo(doc.lat,doc.lng):'';if(q)doc.town=q;
+    return api('POST','/sugerencias',doc);
+  }).then(function(){
     $('sg-form').reset();sPhoto='';$('s-prev').hidden=true;$('sg-form').hidden=true;$('s-done').hidden=false;
   }).catch(function(err){msg.textContent=fail(err);}).then(function(){btn.disabled=false;btn.textContent='Enviar sugerencia';});
 }
@@ -1775,11 +1784,33 @@ function sendSug(e){
 
 /* Pegar un enlace de Google Maps (largo o corto) pone la ubicación. Los cortos los abre el servidor. */
 function askLink(v){return api('POST','/enlace-mapa',{enlace:v});}
+// Pueblo según el punto y sección según el nombre. No tocan lo que la persona ya eligió a mano.
+function ponPueblo(k){
+  var t=$(k+'-town'),la=num($(k+'-lat').value),ln=num($(k+'-lng').value);
+  if(t.getAttribute('data-mano')==='1'||la===null||ln===null)return '';
+  var q=PUEBLOS.pueblo(la,ln);if(!q||TOWN_OPTS.indexOf(q)<0)return '';
+  fillSelect(t,TOWN_OPTS,q);return q;
+}
+function ponSeccion(){
+  var c=$('e-cat');if(c.getAttribute('data-mano')==='1')return '';
+  var q=PUEBLOS.seccion($('e-name').value);if(!q)return '';
+  if(q.sub==='Alojamiento'){var a=CATLIST.filter(function(x){return /aloj|dormir|hosped|hotel/i.test(x.n);})[0];if(a)q.cat=a.id;}
+  if(!CATS[q.cat])return '';
+  c.value=q.cat;subList();
+  var s=$('e-sub');if(!s.value.trim()||s.getAttribute('data-auto')===s.value){s.value=q.sub;s.setAttribute('data-auto',q.sub);}
+  return CATS[q.cat].n;
+}
 function linkLoc(k,done){
   var el=$(k+'-link'),m=$(k+'-linkmsg'),v=el.value.trim(),n=(linkLoc.n=(linkLoc.n||0)+1);clearTimeout(linkLoc.t);
-  function pon(c,x){$(k+'-lat').value=c.lat;$(k+'-lng').value=c.lng;done();var nm=k==='e'&&c.name&&!$('e-name').value.trim();if(nm)$('e-name').value=c.name;m.textContent='Listo: tomé la ubicación'+(nm?' y el nombre':'')+' del enlace.';}
+  function pon(c){
+    $(k+'-lat').value=c.lat;$(k+'-lng').value=c.lng;done();
+    var nm=k==='e'&&c.name&&!$('e-name').value.trim(),x=['la ubicación'];if(nm){$('e-name').value=c.name;x.push('el nombre');}
+    if(k==='e')ed.gmap=(v.match(/https?:\/\/\S+|(?:maps\.app\.)?goo\.gl\/\S+/i)||[''])[0];
+    var pu=ponPueblo(k),se=k==='e'&&ponSeccion();
+    m.textContent='Listo: tomé '+x.join(' y ')+' del enlace.'+(pu||se?' También puse '+[pu?'el pueblo ('+pu+')':'',se?'la sección ('+se+')':''].filter(Boolean).join(' y ')+': revisa que esté bien.':'');
+  }
   if(!v){m.textContent='';return;}
-  var c=parseMaps(v);if(c){pon(c);return;}
+  var c=parseMaps(v);if(c){c.name=PUEBLOS.nombreEnlace(v);pon(c);return;}
   if(!/https?:\/\/|goo\.gl/i.test(v)){m.textContent='Pega el enlace que da Google Maps en "Compartir".';return;}
   m.textContent='Buscando la ubicación…';
   linkLoc.t=setTimeout(function(){askLink(v).then(function(r){if(n===linkLoc.n)pon(r);}).catch(function(e){if(n===linkLoc.n)m.textContent=fail(e);});},350);
@@ -2117,18 +2148,19 @@ function edPhotoShow(src){var im=$('e-prev');if(src){im.src=src;im.hidden=false;
 function openEditor(p,opts){
   opts=opts||{};p=p||{};
   var isNew=!p.id&&!opts.sug;
-  ed={id:opts.sug?null:(p.id||null),sug:opts.sug?opts.sug.id:null,photoData:null,photoRemove:false};
+  ed={gmap:p.gmap||'',id:opts.sug?null:(p.id||null),sug:opts.sug?opts.sug.id:null,photoData:null,photoRemove:false};
   $('ed-title').textContent=opts.sug?'Revisar sugerencia':isNew?'Agregar un lugar':'Editar lugar';
   $('e-go').textContent=opts.sug?'Aprobar y publicar':isNew?'Agregar a la guía':'Guardar cambios';
   $('e-name').value=p.name||'';
   $('e-cat').value=CATS[p.cat]&&p.cat!=='guardados'?p.cat:(cat!=='guardados'&&CATS[cat]?cat:CATLIST[0].id);
-  $('e-sub').value=p.sub||'';
+  $('e-cat').setAttribute('data-mano',p.cat?'1':'');
+  $('e-sub').value=p.sub||'';$('e-sub').removeAttribute('data-auto');
   fillSelect($('e-town'),TOWN_OPTS,p.town||(TOWN_OPTS.indexOf(zone)>=0?zone:'Castro'));
   $('e-town').setAttribute('data-mano',p.town?'1':'');
   $('e-hours').value=p.hours||'';$('e-tel').value=p.tel||'';$('e-web').value=p.web||'';$('e-desc').value=p.desc||'';
   $('e-lat').value=p.lat==null?'':p.lat;$('e-lng').value=p.lng==null?'':p.lng;
   $('e-rating').value=p.rating==null?'':p.rating;$('e-count').value=p.count?p.count:'';
-  $('e-link').value='';$('e-linkmsg').textContent='';$('e-msg').textContent='';$('e-photo').value='';
+  $('e-link').value='';$('e-linkmsg').textContent=ed.gmap?'Este lugar ya tiene guardado su enlace de Google Maps. Pega otro si quieres cambiarlo.':'';$('e-msg').textContent='';$('e-photo').value='';
   var sm=opts.sug?safeUrl(opts.sug.mapUrl):'';
   $('e-sugmap').hidden=!sm;$('e-sugmap').innerHTML=sm?'La persona envió este enlace: <a target="_blank" rel="noopener" href="'+esc(sm)+'">abrir en Google Maps</a>.':'';if(sm&&$('e-lat').value===''){$('e-link').value=sm;linkLoc('e',locText);}
   edPhotoShow(opts.sug?(opts.sug.photo?'/api/sugerencias/'+encodeURIComponent(opts.sug.id)+'/foto':''):(p.photo>0?'/api/foto/'+encodeURIComponent(p.id)+'?v='+p.photo:''));
@@ -2147,7 +2179,7 @@ function saveEditor(e){
   if(ct!==null&&(!isFinite(ct)||ct<0)){msg.textContent='Las opiniones deben ser un número.';return;}
   var web=$('e-web').value.trim();
   if(web&&!safeUrl(web)){msg.textContent='El sitio web no parece una dirección válida.';return;}
-  var place={id:ed.id||undefined,name:name,cat:$('e-cat').value,sub:$('e-sub').value.trim(),town:$('e-town').value,hours:$('e-hours').value.trim(),tel:$('e-tel').value.trim(),web:web,desc:$('e-desc').value.trim(),lat:la,lng:ln,rating:rt,count:ct};
+  var place={id:ed.id||undefined,name:name,cat:$('e-cat').value,sub:$('e-sub').value.trim(),town:$('e-town').value,hours:$('e-hours').value.trim(),tel:$('e-tel').value.trim(),web:web,desc:$('e-desc').value.trim(),lat:la,lng:ln,rating:rt,count:ct,gmap:ed.gmap};
   var btn=$('e-go'),label=btn.textContent,wasSug=!!ed.sug,okMsg=wasSug?'Lugar publicado':ed.id?'Cambios guardados':'Lugar agregado';
   btn.disabled=true;btn.textContent='Guardando…';msg.textContent='';
   var first=wasSug?api('POST','/sugerencias/'+encodeURIComponent(ed.sug)+'/aprobar',{place:place}):api('POST','/lugares',{place:place});
@@ -2164,9 +2196,10 @@ function saveEditor(e){
 }
 $('ed-form').addEventListener('submit',saveEditor);
 $('ed-back').addEventListener('click',function(){closeOvl('editor');});
-$('e-cat').addEventListener('change',subList);
+$('e-cat').addEventListener('change',function(){this.setAttribute('data-mano','1');subList();});
+$('e-name').addEventListener('change',ponSeccion);
 $('e-lat').addEventListener('input',locText);$('e-lng').addEventListener('input',locText);
-$('e-clearloc').addEventListener('click',function(){$('e-lat').value='';$('e-lng').value='';$('e-link').value='';$('e-linkmsg').textContent='';locText();});
+$('e-clearloc').addEventListener('click',function(){$('e-lat').value='';$('e-lng').value='';$('e-link').value='';$('e-linkmsg').textContent='';ed.gmap='';locText();});
 $('e-link').addEventListener('input',function(){linkLoc('e',locText);});
 $('e-photo').addEventListener('change',function(){
   var f=this.files&&this.files[0];if(!f)return;
@@ -2192,7 +2225,7 @@ function pickLoc(k,done){
   else if(!v||(v.z<11&&t.getAttribute('data-mano')==='1'))openPicker(townCenter(t.value),13,done);
   else openPicker(v.c,v.z,done);
 }
-['e-town','v-town'].forEach(function(id){$(id).addEventListener('change',function(){this.setAttribute('data-mano','1');});});
+['e-town','v-town','s-town'].forEach(function(id){$(id).addEventListener('change',function(){this.setAttribute('data-mano','1');});});
 function openPicker(center,zoom,done){
   pkDone=done;
   openOvl('picker','#pk-back');
@@ -2205,6 +2238,7 @@ function openPicker(center,zoom,done){
 $('e-pick').addEventListener('click',function(){
   pickLoc('e',function(a,b){
     $('e-lat').value=a.toFixed(6);$('e-lng').value=b.toFixed(6);$('e-link').value='';$('e-linkmsg').textContent='';locText();
+    var q=ponPueblo('e');if(q)$('e-loc').textContent+='. Pueblo: '+q+'.';
   });
 });
 $('pk-back').addEventListener('click',function(){closeOvl('picker');});
@@ -2518,6 +2552,7 @@ $('v-link').addEventListener('input',function(){linkLoc('v',evLocText);});
 $('v-pick').addEventListener('click',function(){
   pickLoc('v',function(a,b){
     $('v-lat').value=a.toFixed(6);$('v-lng').value=b.toFixed(6);$('v-link').value='';$('v-linkmsg').textContent='';evLocText();
+    var q=ponPueblo('v');if(q)$('v-loc').textContent+='. Pueblo: '+q+'.';
   });
 });
 $('v-photo').addEventListener('change',function(){

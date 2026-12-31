@@ -53,7 +53,7 @@ function kind(p){
   if(/pizz/i.test(n))return'pizza';if(/sushi|suchi/i.test(n))return'sushi';if(/bowling|bolos/i.test(n))return'bolos';if(/p[aá]del/i.test(n))return'padel';
   if(/weltún|puyao|rancho|granja/i.test(n))return'campo';if(/palafito|terraza 1326|bauda/i.test(n))return'palafitos';if(/transbord|lancha|barcaza/i.test(n)&&p.cat==='servicios')return'lancha';
   if(p.sub==='Restaurante'){var s=0;for(var i=0;i<n.length;i++)s+=(i+15)*n.charCodeAt(i);s=Math.floor(s/9);return/lancha|mar\b|marisc/i.test(n)?'pescado':['olla','pescado','comida'][s%3];}
-  var m={'Para llevar':'comida',Bar:'bar','Café':'cafe','Pastelería':'torta',Playa:'playa',Recorrido:'lancha',Actividad:'bosque',Iglesia:'iglesia',Supermercado:'almacen',Salud:'salud',Transporte:'bus',Combustible:'bencina',Seguridad:'oficina',Turismo:'oficina'};
+  var m={'Para llevar':'comida',Bar:'bar','Café':'cafe','Pastelería':'torta','Panadería':'torta',Playa:'playa',Recorrido:'lancha',Actividad:'bosque',Iglesia:'iglesia',Supermercado:'almacen',Salud:'salud',Transporte:'bus',Combustible:'bencina',Seguridad:'oficina',Turismo:'oficina'};
   return m[p.sub]||{comer:'comida',visitar:'bosque',comprar:'almacen',servicios:'oficina'}[p.cat]||'palafitos';
 }
 function num(id){var s=0;id=String(id);for(var i=0;i<id.length;i++)s+=id.charCodeAt(i);return s;}

@@ -1,4 +1,4 @@
-# Chiloé a tu Manera – V 1.23
+# Chiloé a tu Manera – V 1.24
 
 Guía de Chiloé con mapa, lugares, horarios, teléfonos, valoraciones y mareas de Castro siempre al día.
 Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de este repositorio.
@@ -9,6 +9,13 @@ Se publica sola en Netlify cada vez que se sube un cambio a la rama `main` de es
 | **Administrador** | Con su correo y contraseña | Editar todo desde la web: agregar, cambiar o quitar lugares (con foto y ubicación en el mapa), crear, renombrar, ordenar o eliminar secciones (Comer, Visitar…), aprobar o rechazar sugerencias, editar las mareas, ver usuarios, cambiar su perfil, darles una contraseña nueva o borrarlos |
 | **Usuario registrado** | Crea su cuenta en la app | Ver todo, guardar favoritos (se sincronizan entre sus aparatos), sugerir lugares y cambiar su contraseña |
 | **Visualizador** | Botón "Solo mirar, sin cuenta" | Solo mirar. Sus favoritos quedan en su teléfono |
+
+## Google Maps (V 1.24)
+- Al pegar un enlace de Google Maps se completan la ubicación, el nombre, el **pueblo** (según límites de comuna) y la **sección y el tipo** (según el nombre: "Museo…" → Visitar). Nunca cambia lo que se eligió a mano. Reglas en `public/pueblos.js`.
+- Cada ficha tiene **"Ver en Google Maps"**: usa el enlace guardado del lugar o, si no tiene, busca por nombre y pueblo.
+- El teléfono, el horario y la nota no se copian de Google: su servicio es de pago y no permite guardar esos datos.
+- Si el enlace trae varios lugares (los que se miraron antes), se usa el que está abierto.
+- Para sumar lugares desde el código: agregar un grupo con otro `id` en `netlify/functions/lugares-nuevos.mjs`. Se carga una sola vez.
 
 ## Elegir en el mapa (V 1.23)
 - Al agregar un lugar o evento, el mapa para elegir el punto parte en **lo que se está mirando** en el mapa principal, con el mismo acercamiento. Si ya tenía punto, parte ahí.

@@ -1,4 +1,4 @@
-// Servidor de "Chiloé a tu Manera" (V 1.22).
+// Servidor de "Chiloé a tu Manera" (V 1.24).
 // Maneja cuentas, perfiles (administrador / usuario registrado), secciones, lugares, fotos, sugerencias, favoritos, mareas, recorridos y eventos.
 // Los datos se guardan en Netlify Blobs. Quien no inicia sesión es "visualizador": solo puede mirar.
 import { getStore } from '@netlify/blobs';
@@ -8,7 +8,8 @@ import { PLACES as SEED_PLACES, TIDES as SEED_TIDES, TIDES_SRC as SEED_TIDES_SRC
 import { SETUP } from './setup.mjs';
 import { computeTides, chileDate, CALC_SRC } from './mareas-calc.mjs';
 import { CARGA, FIESTAS } from './fiestas-2027.mjs';
-import { leerEnlace } from './enlace-mapa.mjs';
+import { LUGARES_NUEVOS } from './lugares-nuevos.mjs';
+import { leerEnlace, sacarEnlace } from './enlace-mapa.mjs';
 
 const scrypt = promisify(_scrypt);
 
@@ -101,6 +102,8 @@ function decodeJpeg(dataUrl, maxBytes) {
 }
 
 /* ---------- validación de lugares y mareas ---------- */
+// Enlace a la ficha del lugar en Google Maps: solo direcciones de Google.
+function enlaceGoogle(v) { const u = v ? sacarEnlace(clean(v, 1500)) : null; return u ? u.href : ''; }
 function cleanPlace(input, existing, catIds) {
   const p = input || {};
   const name = clean(p.name, 120);
@@ -127,6 +130,7 @@ function cleanPlace(input, existing, catIds) {
     rating, count,
     desc: cleanMultiline(p.desc, 1500),
     web: safeUrl(p.web),
+    gmap: enlaceGoogle(p.gmap === undefined ? prev.gmap : p.gmap),
     hs: hours === (prev.hours || '') ? (prev.hs || '') : '',
     photo: prev.photo || 0
   };
@@ -445,14 +449,23 @@ export function createApi(kv, opts) {
 
   /* --- lugares --- */
   async function readPlaces() {
-    const r = await data.getJSON('lugares');
-    return r ? { places: r.data.places, etag: r.etag } : { places: SEED_PLACES.map((p) => Object.assign({}, p)), etag: null };
+    let r = await data.getJSON('lugares');
+    const hechas = (r && r.data.cargas) || [], faltan = ((opts && opts.lugares) || []).filter((g) => !hechas.includes(g.id));
+    if (faltan.length) {
+      try {
+        const places = (r ? r.data.places : SEED_PLACES).map((p) => Object.assign({}, p)), catIds = (await readCats()).cats.map((c) => c.id);
+        for (const g of faltan) for (const l of g.lista) if (!places.some((p) => plain(p.name) === plain(l.name))) places.push(cleanPlace(l, null, catIds));
+        await data.setJSON('lugares', { places, at: now(), cargas: hechas.concat(faltan.map((g) => g.id)) }, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true });
+        r = await data.getJSON('lugares');
+      } catch (e) { console.error('No se pudieron cargar los lugares nuevos:', e && e.message); }
+    }
+    return r ? { places: r.data.places, cargas: r.data.cargas || [], etag: r.etag } : { places: SEED_PLACES.map((p) => Object.assign({}, p)), cargas: [], etag: null };
   }
   async function mutatePlaces(fn) {
     for (let i = 0; i < 6; i++) {
       const cur = await readPlaces();
       const result = fn(cur.places.map((p) => Object.assign({}, p)));
-      const w = await data.setJSON('lugares', { places: result.list, at: now() }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+      const w = await data.setJSON('lugares', { places: result.list, at: now(), cargas: cur.cargas }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
       if (!w || w.modified !== false) return result.value;
     }
     throw new HttpError(409, 'Otra persona editó al mismo tiempo. Vuelve a intentarlo.');
@@ -907,7 +920,7 @@ export function createApi(kv, opts) {
 /* ---------- Netlify ---------- */
 let api = null;
 export default async (req, context) => {
-  if (!api) api = createApi(blobKV, { fiestas: { id: CARGA, lista: FIESTAS } });
+  if (!api) api = createApi(blobKV, { fiestas: { id: CARGA, lista: FIESTAS }, lugares: LUGARES_NUEVOS });
   const ip = (context && context.ip) || req.headers.get('x-nf-client-connection-ip') || 'sin-ip';
   return api(req, ip);
 };
